@@ -15,6 +15,7 @@ import {
 import { localDate } from './localDate';
 import { playerId } from './playerId';
 import { Reveal } from './Reveal';
+import { Streak } from './Streak';
 
 type Page =
   | { state: 'loading' }
@@ -124,6 +125,7 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
       <p>
         You have played today's Daily Set. Come back tomorrow for the next one.
       </p>
+      <Streak date={dailySet.date} />
       {dailySet.fromArchive && <p>From the archive</p>}
       <ol>
         {dailySet.questions.map(
