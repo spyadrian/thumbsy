@@ -4,8 +4,7 @@ import type {
   QuestionResponse,
   RevealResponse,
 } from '@thumbsy/contract';
-import { parseEstimate } from '@thumbsy/core';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   fetchDailySet,
   sendEstimate,
@@ -13,6 +12,7 @@ import {
   type EstimateResult,
 } from './api';
 import { localDate } from './localDate';
+import { NumberPad } from './NumberPad';
 import { playerId } from './playerId';
 import { Reveal } from './Reveal';
 import { Streak } from './Streak';
@@ -168,13 +168,10 @@ function Question({
   question: QuestionResponse;
   onRevealed: (reveal: RevealResponse) => void;
 }) {
-  const [text, setText] = useState('');
   const [sending, setSending] = useState<Sending>({ state: 'idle' });
-  const estimate = parseEstimate(text);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (estimate === undefined || sending.state === 'sending') return;
+  async function submit(estimate: number) {
+    if (sending.state === 'sending') return;
     setSending({ state: 'sending' });
     try {
       const result = await sendEstimate(
@@ -201,27 +198,15 @@ function Question({
   return (
     <>
       <p>
-        How big is it? Type your Estimate as a whole number. You get one
+        How big is it? Type your Estimate on the number pad. You get one
         Estimate per question.
       </p>
       <p>{question.wording}</p>
-      <form onSubmit={(event) => void submit(event)}>
-        <label>
-          Your Estimate, in {question.unit}{' '}
-          <input
-            inputMode="numeric"
-            autoComplete="off"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-        </label>{' '}
-        <button
-          type="submit"
-          disabled={estimate === undefined || sending.state === 'sending'}
-        >
-          Send
-        </button>
-      </form>
+      <NumberPad
+        unit={question.unit}
+        sending={sending.state === 'sending'}
+        onSend={(estimate) => void submit(estimate)}
+      />
       {sending.state === 'failed' && (
         <p>The server could not be reached. Try again.</p>
       )}

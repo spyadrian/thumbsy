@@ -5,11 +5,12 @@ const completed = "You have played today's Daily Set";
 
 /** Plays the three sample questions of the Daily Set shown. */
 async function playDailySet(page: Page) {
-  for (const [index, unit] of ['steps', 'buttons', 'passengers'].entries()) {
-    if (index > 0) {
+  for (const index of [1, 2, 3]) {
+    if (index > 1) {
       await page.getByRole('button', { name: 'Next question' }).click();
     }
-    await page.getByLabel(`Your Estimate, in ${unit}`).fill('100000');
+    await expect(page.getByText(`Question ${index} of 3`)).toBeVisible();
+    await page.keyboard.type('100000');
     await page.getByRole('button', { name: 'Send' }).click();
   }
   await expect(page.getByText(completed)).toBeVisible();
