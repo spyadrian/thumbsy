@@ -37,19 +37,23 @@ test('an Estimate that is not an integer of at least 1 cannot be sent', async ({
   await expect(send).toBeEnabled();
 });
 
-test('a second Estimate for the same question is refused', async ({ page }) => {
-  await page.goto('/');
-  await page.getByLabel('Your Estimate, in steps').fill('1000');
-  await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText('True Answer: 76,650 steps')).toBeVisible();
+test('a second Estimate for the same question, from another tab, is refused', async ({
+  context,
+}) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  await first.goto('/');
+  await second.goto('/');
 
-  // Restoring answered questions on reload comes with ticket 04.
-  await page.reload();
-  await page.getByLabel('Your Estimate, in steps').fill('76650');
-  await page.getByRole('button', { name: 'Send' }).click();
+  await first.getByLabel('Your Estimate, in steps').fill('1000');
+  await first.getByRole('button', { name: 'Send' }).click();
+  await expect(first.getByText('True Answer: 76,650 steps')).toBeVisible();
+
+  await second.getByLabel('Your Estimate, in steps').fill('76650');
+  await second.getByRole('button', { name: 'Send' }).click();
 
   await expect(
-    page.getByText('You have already sent an Estimate for this question.'),
+    second.getByText('You have already sent an Estimate for this question.'),
   ).toBeVisible();
-  await expect(page.getByText('True Answer: 76,650 steps')).toHaveCount(0);
+  await expect(second.getByText('True Answer: 76,650 steps')).toHaveCount(0);
 });

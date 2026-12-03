@@ -2,6 +2,7 @@ import { MariaDbContainer } from '@testcontainers/mariadb';
 import type { TestProject } from 'vitest/node';
 import { connectDatabase } from '../src/database';
 import { migrateDatabase } from '../src/migrate';
+import { scheduleSampleDailySets } from '../src/sampleDailySets';
 import { loadSampleQuestions } from '../src/sampleQuestions';
 
 declare module 'vitest' {
@@ -10,7 +11,7 @@ declare module 'vitest' {
   }
 }
 
-/** Starts one throwaway MariaDB for the whole test run, migrated and loaded with the sample questions. */
+/** Starts one throwaway MariaDB for the whole test run, migrated, loaded with the sample questions and their Daily Sets. */
 export default async function setup(project: TestProject) {
   const container = await new MariaDbContainer('mariadb:11.8').start();
   const databaseUrl = container.getConnectionUri();
@@ -18,6 +19,8 @@ export default async function setup(project: TestProject) {
   try {
     await migrateDatabase(db);
     await loadSampleQuestions(db);
+    // The server tests run with their clock set around these dates.
+    await scheduleSampleDailySets(db, ['2026-06-15', '2026-06-16']);
   } finally {
     await close();
   }

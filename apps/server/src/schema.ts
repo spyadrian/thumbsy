@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   char,
+  date,
   datetime,
   mysqlTable,
   text,
@@ -19,6 +21,22 @@ export const questions = mysqlTable('questions', {
   }).notNull(),
 });
 
+/** The three questions of each calendar date, in the order they are played. */
+export const dailySets = mysqlTable('daily_sets', {
+  date: date('date', { mode: 'string' }).primaryKey(),
+  firstQuestionId: varchar('first_question_id', { length: 100 })
+    .notNull()
+    .references(() => questions.id),
+  secondQuestionId: varchar('second_question_id', { length: 100 })
+    .notNull()
+    .references(() => questions.id),
+  thirdQuestionId: varchar('third_question_id', { length: 100 })
+    .notNull()
+    .references(() => questions.id),
+  /** A rerun of an older Daily Set (ticket 13). */
+  fromArchive: boolean('from_archive').notNull().default(false),
+});
+
 export const estimates = mysqlTable(
   'estimates',
   {
@@ -30,16 +48,20 @@ export const estimates = mysqlTable(
     questionId: varchar('question_id', { length: 100 })
       .notNull()
       .references(() => questions.id),
+    dailySetDate: date('daily_set_date', { mode: 'string' })
+      .notNull()
+      .references(() => dailySets.date),
     value: bigint('value', { mode: 'number', unsigned: true }).notNull(),
     sentAt: datetime('sent_at', { fsp: 3 })
       .notNull()
       .default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
-    // One Estimate per Player and question. Ticket 04 adds the Daily Set date.
-    uniqueIndex('estimates_player_question').on(
+    // One Estimate per Player, question and Daily Set date.
+    uniqueIndex('estimates_player_question_date').on(
       table.playerId,
       table.questionId,
+      table.dailySetDate,
     ),
   ],
 );

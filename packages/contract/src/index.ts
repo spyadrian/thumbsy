@@ -1,3 +1,16 @@
+export { calendarDate } from './calendarDate';
+export {
+  dailySetError,
+  dailySetPath,
+  dailySetQuery,
+  dailySetQuestion,
+  dailySetResponse,
+  dailySetRoute,
+  type DailySetError,
+  type DailySetQuery,
+  type DailySetQuestion,
+  type DailySetResponse,
+} from './dailySet';
 export {
   estimateError,
   estimatePath,
@@ -9,7 +22,6 @@ export {
   type RevealResponse,
 } from './estimate';
 export {
-  currentQuestionPath,
   positiveQuantity,
   questionFile,
   questionResponse,

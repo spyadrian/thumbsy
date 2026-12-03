@@ -3,6 +3,7 @@ import { groupThousands } from '@thumbsy/core';
 import { createApp } from './app';
 import { connectDatabase } from './database';
 import { migrateDatabase } from './migrate';
+import { datesAround, scheduleSampleDailySets } from './sampleDailySets';
 import { loadSampleQuestions } from './sampleQuestions';
 import { readStatus } from './status';
 
@@ -23,7 +24,9 @@ await migrateDatabase(db);
 // Production only ever holds real questions, published by the maintainer (ticket 10).
 if (process.env.NODE_ENV !== 'production') {
   await loadSampleQuestions(db);
-  console.log('Loaded the sample questions');
+  // Covers every time zone's today for weeks of local development.
+  await scheduleSampleDailySets(db, datesAround(new Date(), 7, 60));
+  console.log('Loaded the sample questions and scheduled sample Daily Sets');
 }
 
 serve({ fetch: createApp({ db }).fetch, port }, (info) => {
