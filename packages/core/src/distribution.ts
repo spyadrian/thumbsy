@@ -81,11 +81,18 @@ export function tallyDistribution(
 export interface DistributionPlace {
   /** The index in `distributionBands` of the Player's band. */
   band: number;
-  /** The share of Estimates that missed by more, in percent rounded down. */
+  /**
+   * The share of the other Players' Estimates that missed by more, in percent
+   * rounded down.
+   */
   closerThanPercent: number;
 }
 
-/** Where a Player's Estimate sits in a tally of Estimates. */
+/**
+ * Where a Player's Estimate sits in a tally of Estimates. The tally holds the
+ * Player's own Estimate, which is left out of the share: the best of twenty
+ * Estimates is closer than 100% of players.
+ */
 export function placeInDistribution(
   tally: DistributionTally,
   estimate: number,
@@ -102,11 +109,11 @@ export function placeInDistribution(
     else low = middle + 1;
   }
   const worse = missFactors.length - low;
+  const others = missFactors.length - 1;
   return {
     band: distributionBandOf(estimate, trueAnswer),
+    // A cached tally may predate the Player's Estimate: never above 100%.
     closerThanPercent:
-      missFactors.length === 0
-        ? 0
-        : Math.floor((worse * 100) / missFactors.length),
+      others <= 0 ? 0 : Math.min(100, Math.floor((worse * 100) / others)),
   };
 }

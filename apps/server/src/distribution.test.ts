@@ -123,8 +123,8 @@ describe(`GET ${distributionRoute}`, () => {
     expected[bandIndex('2–5× too high')] = 1;
     expect(distribution.counts).toEqual(expected);
     expect(distribution.playerBand).toBe(bandIndex('2–5× too high'));
-    // The 9 Estimates 10× and 100× off missed by more: 9 of 20.
-    expect(distribution.closerThanPercent).toBe(45);
+    // The 9 Estimates 10× and 100× off missed by more: 9 of the 19 others.
+    expect(distribution.closerThanPercent).toBe(47);
   });
 
   it('counts the Estimates of each Daily Set date apart, so that a rerun has its own Distribution', async () => {

@@ -78,22 +78,41 @@ describe('tallyDistribution and placeInDistribution', () => {
     expect(tally.counts.reduce((sum, count) => sum + count, 0)).toBe(5);
   });
 
-  it('says what share of Estimates, in percent rounded down, missed by more than the Player', () => {
-    // 150 misses by 1.5×: 30, 700 and 500,000 miss by more, 3 of 5.
+  it("says what share of the other Players' Estimates, in percent rounded down, missed by more than the Player", () => {
+    // The tally holds the Player's own Estimate, which is not counted.
+    // 150 misses by 1.5×: 30, 700 and 500,000 miss by more, 3 of the 4 others.
     expect(placeInDistribution(tally, 150, 100)).toEqual({
       band: indexOf('within 2×'),
-      closerThanPercent: 60,
+      closerThanPercent: 75,
     });
-    // 30 misses by 3.33×: 700 and 500,000 miss by more, 2 of 5.
-    expect(placeInDistribution(tally, 30, 100).closerThanPercent).toBe(40);
-    // An exact Estimate beats the four inexact ones but not the other exact one.
-    expect(placeInDistribution(tally, 100, 100).closerThanPercent).toBe(80);
+    // 30 misses by 3.33×: 700 and 500,000 miss by more, 2 of 4.
+    expect(placeInDistribution(tally, 30, 100).closerThanPercent).toBe(50);
+    // 500,000 misses by the most: nobody missed by more.
     expect(placeInDistribution(tally, 500_000, 100).closerThanPercent).toBe(0);
   });
 
-  it('rounds down, so that nobody is closer than 100% of players', () => {
-    const three = tallyDistribution([100, 101, 102], 100);
-    expect(placeInDistribution(three, 100, 100).closerThanPercent).toBe(66);
+  it('says 100% for the best of twenty Estimates', () => {
+    const twenty = tallyDistribution(
+      Array.from({ length: 20 }, (_, index) => 100 + index * 10),
+      100,
+    );
+    expect(placeInDistribution(twenty, 100, 100).closerThanPercent).toBe(100);
+  });
+
+  it('does not count a tie as missing by more', () => {
+    // An exact Estimate ties with the other exact one: 3 of the 4 others.
+    const tied = tallyDistribution([100, 100, 30, 700, 500_000], 100);
+    expect(placeInDistribution(tied, 100, 100).closerThanPercent).toBe(75);
+  });
+
+  it('rounds down', () => {
+    const four = tallyDistribution([100, 101, 102, 103], 100);
+    expect(placeInDistribution(four, 101, 100).closerThanPercent).toBe(66);
+  });
+
+  it('never says more than 100%, even from a tally older than the Estimate', () => {
+    const stale = tallyDistribution([200, 300, 400], 100);
+    expect(placeInDistribution(stale, 100, 100).closerThanPercent).toBe(100);
   });
 });
 
