@@ -29,7 +29,10 @@ async function answer(page: Page, index: 0 | 1 | 2, estimate: string) {
   const question = dailySet[index];
   await expect(page.getByText(question.wording)).toBeVisible();
   await expect(page.getByText(`Question ${index + 1} of 3`)).toBeVisible();
-  await page.getByLabel(`Your Estimate, in ${question.unit}`).fill(estimate);
+  await expect(
+    page.getByRole('status', { name: 'Your Estimate' }),
+  ).toContainText(question.unit);
+  await page.keyboard.type(estimate);
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText(question.trueAnswer)).toBeVisible();
 }
