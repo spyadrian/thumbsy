@@ -36,7 +36,7 @@ export async function readDailySet(
     return refuse(404, 'no-daily-set');
   }
 
-  const [stored, estimated] = await Promise.all([
+  const [questionRows, playerEstimates] = await Promise.all([
     db
       .select()
       .from(questions)
@@ -52,28 +52,34 @@ export async function readDailySet(
       ),
   ]);
   const estimateOf = new Map(
-    estimated.map((row) => [row.questionId, row.value]),
+    playerEstimates.map((row) => [row.questionId, row.value]),
   );
 
-  const played = dailySet.questionIds.map((questionId): DailySetQuestion => {
-    const question = stored.find((row) => row.id === questionId);
-    if (!question) {
-      throw new Error(`The Daily Set of ${date} names a missing question`);
-    }
-    const shown = {
-      id: question.id,
-      wording: question.wording,
-      unit: question.unit,
-    };
-    const estimate = estimateOf.get(questionId);
-    return estimate === undefined
-      ? shown
-      : { ...shown, reveal: revealQuestion(question, estimate) };
-  });
+  const questionsForPlayer = dailySet.questionIds.map(
+    (questionId): DailySetQuestion => {
+      const question = questionRows.find((row) => row.id === questionId);
+      if (!question) {
+        throw new Error(`The Daily Set of ${date} names a missing question`);
+      }
+      const shown = {
+        id: question.id,
+        wording: question.wording,
+        unit: question.unit,
+      };
+      const estimate = estimateOf.get(questionId);
+      return estimate === undefined
+        ? shown
+        : { ...shown, reveal: revealQuestion(question, estimate) };
+    },
+  );
 
   return {
     ok: true,
-    dailySet: { date, fromArchive: dailySet.fromArchive, questions: played },
+    dailySet: {
+      date,
+      fromArchive: dailySet.fromArchive,
+      questions: questionsForPlayer,
+    },
   };
 }
 
