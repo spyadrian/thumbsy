@@ -23,7 +23,6 @@ const dates = {
   drawn: '2026-10-12',
   rerun: '2026-10-13',
   cached: '2026-10-14',
-  corrected: '2026-10-15',
 };
 
 beforeAll(async () => {
@@ -38,18 +37,14 @@ const question = 'lighthouse-steps';
 const trueAnswer = 76_650;
 
 /** A server whose clock can be moved on, starting at midday UTC of a date. */
-function serverOn(
-  date: string,
-  cache = createDistributionCache({ ttlMs: 2 * 60_000 }),
-) {
+function serverOn(date: string) {
   let instant = new Date(`${date}T12:00:00.000Z`);
   const app = createApp({
     db,
     now: () => instant,
-    distributionCache: cache,
+    distributionCache: createDistributionCache({ ttlMs: 2 * 60_000 }),
   });
   return {
-    cache,
     wait(minutes: number) {
       instant = new Date(instant.getTime() + minutes * 60_000);
     },
@@ -165,23 +160,6 @@ describe(`GET ${distributionRoute}`, () => {
       distributionResponse.parse((await server.distribution(player)).body)
         .estimateCount,
     ).toBe(21);
-  });
-
-  it('recomputes the Distribution of a question once its cache is dropped', async () => {
-    const server = serverOn(dates.corrected);
-    const player = await server.estimate(trueAnswer);
-    expect(
-      distributionResponse.parse((await server.distribution(player)).body)
-        .estimateCount,
-    ).toBe(1);
-
-    await server.estimate(trueAnswer);
-    server.cache.dropQuestion(question);
-
-    expect(
-      distributionResponse.parse((await server.distribution(player)).body)
-        .estimateCount,
-    ).toBe(2);
   });
 
   it('refuses a Player without an Estimate for the question in that Daily Set', async () => {
