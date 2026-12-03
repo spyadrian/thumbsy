@@ -16,6 +16,8 @@ npm run dev
 
 `npm run dev` starts MariaDB in Docker, then the server and the web client, both reloading on change. Open http://localhost:5173.
 
+On start-up the server applies the database migrations and, outside production, loads the fictional sample questions from `samples/questions/`. This repository only ever holds fictional questions: real ones live in a separate private repository.
+
 ## Commands
 
 | Command                | What it does                                                                          |
@@ -29,6 +31,8 @@ npm run dev
 | `npm test`             | Runs the core unit tests and the server tests against a throwaway MariaDB container   |
 | `npm run test:e2e`     | Runs the browser journeys against the real server and the local MariaDB               |
 
+After changing the database schema in `apps/server/src/schema.ts`, generate the SQL migration with `npm run db:generate -w @thumbsy/server` and commit the files it writes to `apps/server/migrations/`.
+
 Before the first `npm run test:e2e`, install the browser once with `npx playwright install chromium`.
 
 ## Layout
@@ -39,6 +43,7 @@ Before the first `npm run test:e2e`, install the browser once with `npx playwrig
 | `apps/server`       | Server: Hono over HTTP, Drizzle on MariaDB                                   |
 | `packages/core`     | Pure logic shared by client and server                                       |
 | `packages/contract` | Shapes of requests and responses, as Zod schemas shared by client and server |
+| `samples/questions` | Fictional sample questions, one JSON file each, for development and tests    |
 
 ## Tests
 

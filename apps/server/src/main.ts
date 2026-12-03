@@ -2,6 +2,8 @@ import { serve } from '@hono/node-server';
 import { groupThousands } from '@thumbsy/core';
 import { createApp } from './app';
 import { connectDatabase } from './database';
+import { migrateDatabase } from './migrate';
+import { loadSampleQuestions } from './sampleQuestions';
 import { readStatus } from './status';
 
 const port = Number(process.env.PORT ?? 3000);
@@ -16,6 +18,13 @@ const status = await readStatus(db);
 console.log(
   `Connected to MariaDB ${status.databaseVersion}, up for ${groupThousands(status.databaseUptimeSeconds)} seconds`,
 );
+
+await migrateDatabase(db);
+// Production only ever holds real questions, published by the maintainer (ticket 10).
+if (process.env.NODE_ENV !== 'production') {
+  await loadSampleQuestions(db);
+  console.log('Loaded the sample questions');
+}
 
 serve({ fetch: createApp({ db }).fetch, port }, (info) => {
   console.log(`Server listening on http://localhost:${info.port}`);
