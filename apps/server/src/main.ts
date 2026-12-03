@@ -29,6 +29,9 @@ if (process.env.NODE_ENV !== 'production') {
   console.log('Loaded the sample questions and scheduled sample Daily Sets');
 }
 
-serve({ fetch: createApp({ db }).fetch, port }, (info) => {
+// Never committed: the maintainer sets it in the hosting environment.
+const adminSecret = process.env.ADMIN_SECRET;
+
+serve({ fetch: createApp({ db, adminSecret }).fetch, port }, (info) => {
   console.log(`Server listening on http://localhost:${info.port}`);
 });
