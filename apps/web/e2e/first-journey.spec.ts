@@ -20,7 +20,7 @@ test('a Player sends an Estimate and sees their Miss Factor and the True Answer'
   await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0);
 });
 
-test('the reveal shows the Source, a place for the Distribution and the Breakdown, in that order', async ({
+test('the reveal shows the Source, the Distribution and the Breakdown, in that order', async ({
   page,
 }) => {
   await page.goto('/');
@@ -44,6 +44,13 @@ test('the reveal shows the Source, a place for the Distribution and the Breakdow
     page.getByText('Steps from the door to the lamp room'),
   ).toBeVisible();
   await expect(page.getByText('105 × 2 × 365 = 76,650 steps')).toBeVisible();
+  // Below 20 Estimates a message replaces the bars; the server tests cover
+  // both sides of that threshold.
+  await expect(
+    page.getByText(
+      /^(You're among the first today\.|Closer than \d+% of players)$/,
+    ),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'Miss Factor',
     'True Answer',
