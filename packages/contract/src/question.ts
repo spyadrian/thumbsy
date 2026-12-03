@@ -55,9 +55,6 @@ export const questionFile = z.object({
 
 export type QuestionFile = z.infer<typeof questionFile>;
 
-/** The question shown to the Player. */
-export const currentQuestionPath = '/api/question';
-
 /** What the Player sees before sending an Estimate: never the True Answer. */
 export const questionResponse = z.object({
   id: z.string().min(1),

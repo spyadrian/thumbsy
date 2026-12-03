@@ -52,20 +52,23 @@ test('the reveal shows the Source, a place for the Distribution and the Breakdow
   ]);
 });
 
-test('a second Estimate for the same question is refused', async ({ page }) => {
-  await page.goto('/');
-  await page.keyboard.type('1000');
-  await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText('True Answer: 76,650 steps')).toBeVisible();
+test('a second Estimate for the same question, from another tab, is refused', async ({
+  context,
+}) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  await first.goto('/');
+  await second.goto('/');
 
-  // Restoring answered questions on reload comes with ticket 04.
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
-  await page.keyboard.type('76650');
-  await page.getByRole('button', { name: 'Send' }).click();
+  await first.keyboard.type('1000');
+  await first.getByRole('button', { name: 'Send' }).click();
+  await expect(first.getByText('True Answer: 76,650 steps')).toBeVisible();
+
+  await second.keyboard.type('76650');
+  await second.getByRole('button', { name: 'Send' }).click();
 
   await expect(
-    page.getByText('You have already sent an Estimate for this question.'),
+    second.getByText('You have already sent an Estimate for this question.'),
   ).toBeVisible();
-  await expect(page.getByText('True Answer: 76,650 steps')).toHaveCount(0);
+  await expect(second.getByText('True Answer: 76,650 steps')).toHaveCount(0);
 });
