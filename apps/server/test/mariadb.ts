@@ -2,7 +2,10 @@ import { MariaDbContainer } from '@testcontainers/mariadb';
 import type { TestProject } from 'vitest/node';
 import { connectDatabase } from '../src/database';
 import { migrateDatabase } from '../src/migrate';
-import { scheduleSampleDailySets } from '../src/sampleDailySets';
+import {
+  scheduleDailySets,
+  scheduleSampleDailySets,
+} from '../src/sampleDailySets';
 import { loadSampleQuestions } from '../src/sampleQuestions';
 
 declare module 'vitest' {
@@ -20,7 +23,16 @@ export default async function setup(project: TestProject) {
     await migrateDatabase(db);
     await loadSampleQuestions(db);
     // The server tests run with their clock set around these dates.
-    await scheduleSampleDailySets(db, ['2026-06-15', '2026-06-16']);
+    await scheduleSampleDailySets(db, ['2026-06-15']);
+    await scheduleDailySets(
+      db,
+      ['2026-06-16'],
+      [
+        'tidewell-fountain-bathtubs',
+        'lighthouse-steps',
+        'quillon-ferry-passengers',
+      ],
+    );
   } finally {
     await close();
   }

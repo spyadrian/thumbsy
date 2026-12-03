@@ -5,8 +5,9 @@ import {
 } from '@thumbsy/contract';
 import { isTodaySomewhere } from '@thumbsy/core';
 import { eq } from 'drizzle-orm';
-import { findDailySet, revealOf } from './dailySet';
+import { findDailySet } from './dailySet';
 import type { Database } from './database';
+import { revealQuestion } from './reveal';
 import { estimates, questions } from './schema';
 
 type RefusalStatus = 400 | 404 | 409;
@@ -43,7 +44,11 @@ export async function recordEstimate(
   }
 
   const [question] = await db
-    .select({ trueAnswer: questions.trueAnswer })
+    .select({
+      trueAnswer: questions.trueAnswer,
+      sources: questions.sources,
+      breakdown: questions.breakdown,
+    })
     .from(questions)
     .where(eq(questions.id, questionId));
   if (!question) {
@@ -61,7 +66,7 @@ export async function recordEstimate(
     throw error;
   }
 
-  return { ok: true, reveal: revealOf(estimate, question.trueAnswer) };
+  return { ok: true, reveal: revealQuestion(question, estimate) };
 }
 
 function refuse(

@@ -4,11 +4,11 @@ import {
   type DailySetError,
   type DailySetQuestion,
   type DailySetResponse,
-  type RevealResponse,
 } from '@thumbsy/contract';
-import { isTodaySomewhere, missFactor } from '@thumbsy/core';
+import { isTodaySomewhere } from '@thumbsy/core';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from './database';
+import { revealQuestion } from './reveal';
 import { dailySets, estimates, questions } from './schema';
 
 type RefusalStatus = 400 | 404;
@@ -75,7 +75,7 @@ export async function readDailySet(
     const estimate = estimateOf.get(questionId);
     return estimate === undefined
       ? shown
-      : { ...shown, reveal: revealOf(estimate, question.trueAnswer) };
+      : { ...shown, reveal: revealQuestion(question, estimate) };
   });
 
   return {
@@ -108,17 +108,6 @@ export async function findDailySet(
       fromArchive: row.fromArchive,
     }
   );
-}
-
-/** What the Player learns once their Estimate for a question is recorded. */
-export function revealOf(estimate: number, trueAnswer: number): RevealResponse {
-  const miss = missFactor(estimate, trueAnswer);
-  return {
-    estimate,
-    trueAnswer,
-    missFactor: miss.factor,
-    direction: miss.direction,
-  };
 }
 
 function refuse(

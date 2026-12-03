@@ -21,15 +21,24 @@ export async function scheduleSampleDailySets(
   if (!first || !second || !third) {
     throw new Error('A Daily Set needs at least three sample questions');
   }
+  await scheduleDailySets(db, dates, [first.id, second.id, third.id]);
+}
+
+/** Schedules the same three questions, in order, on each date not yet scheduled. */
+export async function scheduleDailySets(
+  db: Database,
+  dates: readonly string[],
+  [first, second, third]: readonly [string, string, string],
+): Promise<void> {
   if (dates.length === 0) return;
   await db
     .insert(dailySets)
     .values(
       dates.map((date) => ({
         date,
-        firstQuestionId: first.id,
-        secondQuestionId: second.id,
-        thirdQuestionId: third.id,
+        firstQuestionId: first,
+        secondQuestionId: second,
+        thirdQuestionId: third,
       })),
     )
     .onDuplicateKeyUpdate({ set: { date: sql`${dailySets.date}` } });

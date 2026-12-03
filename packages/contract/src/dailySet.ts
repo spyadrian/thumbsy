@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { revealResponse } from './estimate';
 import { calendarDate } from './calendarDate';
 import { questionResponse } from './question';
+import { reveal } from './reveal';
 
 /** Route pattern for the Daily Set of a date and a Player's state in it. */
 export const dailySetRoute = '/api/daily-sets/:date';
@@ -22,7 +22,7 @@ export function dailySetPath(date: string, playerId: string): string {
 
 /** A question of the Daily Set, with its reveal once the Player's Estimate is recorded. */
 export const dailySetQuestion = questionResponse.extend({
-  reveal: revealResponse.optional(),
+  reveal: reveal.optional(),
 });
 
 export type DailySetQuestion = z.infer<typeof dailySetQuestion>;

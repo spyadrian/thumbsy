@@ -1,5 +1,7 @@
+import type { Breakdown, Source } from '@thumbsy/contract';
 import { sql } from 'drizzle-orm';
 import {
+  customType,
   bigint,
   boolean,
   char,
@@ -11,6 +13,18 @@ import {
   varchar,
 } from 'drizzle-orm/mysql-core';
 
+/**
+ * A value stored as JSON text. MariaDB's JSON type is plain LONGTEXT, which
+ * the driver hands back unparsed, so the conversion happens here.
+ */
+function jsonText<T>(name: string) {
+  return customType<{ data: T; driverData: string }>({
+    dataType: () => 'longtext',
+    toDriver: (value) => JSON.stringify(value),
+    fromDriver: (value) => JSON.parse(value) as T,
+  })(name);
+}
+
 export const questions = mysqlTable('questions', {
   id: varchar('id', { length: 100 }).primaryKey(),
   wording: text('wording').notNull(),
@@ -19,6 +33,8 @@ export const questions = mysqlTable('questions', {
     mode: 'number',
     unsigned: true,
   }).notNull(),
+  sources: jsonText<Source[]>('sources').notNull(),
+  breakdown: jsonText<Breakdown>('breakdown').notNull(),
 });
 
 /** The three questions of each calendar date, in the order they are played. */

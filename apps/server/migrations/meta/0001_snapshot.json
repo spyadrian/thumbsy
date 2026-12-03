@@ -1,102 +1,9 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "e0ae01ad-1846-44da-8ee1-9a5501a64239",
+  "id": "16d9ad46-69e2-4ab6-b323-883bb99dbb09",
   "prevId": "9692a632-47d3-46c9-aeac-e223e6444e9a",
   "tables": {
-    "daily_sets": {
-      "name": "daily_sets",
-      "columns": {
-        "date": {
-          "name": "date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "first_question_id": {
-          "name": "first_question_id",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "second_question_id": {
-          "name": "second_question_id",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "third_question_id": {
-          "name": "third_question_id",
-          "type": "varchar(100)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "from_archive": {
-          "name": "from_archive",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "daily_sets_first_question_id_questions_id_fk": {
-          "name": "daily_sets_first_question_id_questions_id_fk",
-          "tableFrom": "daily_sets",
-          "tableTo": "questions",
-          "columnsFrom": [
-            "first_question_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "daily_sets_second_question_id_questions_id_fk": {
-          "name": "daily_sets_second_question_id_questions_id_fk",
-          "tableFrom": "daily_sets",
-          "tableTo": "questions",
-          "columnsFrom": [
-            "second_question_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "daily_sets_third_question_id_questions_id_fk": {
-          "name": "daily_sets_third_question_id_questions_id_fk",
-          "tableFrom": "daily_sets",
-          "tableTo": "questions",
-          "columnsFrom": [
-            "third_question_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "daily_sets_date": {
-          "name": "daily_sets_date",
-          "columns": [
-            "date"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraint": {}
-    },
     "estimates": {
       "name": "estimates",
       "columns": {
@@ -121,13 +28,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "daily_set_date": {
-          "name": "daily_set_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
         "value": {
           "name": "value",
           "type": "bigint unsigned",
@@ -145,12 +45,11 @@
         }
       },
       "indexes": {
-        "estimates_player_question_date": {
-          "name": "estimates_player_question_date",
+        "estimates_player_question": {
+          "name": "estimates_player_question",
           "columns": [
             "player_id",
-            "question_id",
-            "daily_set_date"
+            "question_id"
           ],
           "isUnique": true
         }
@@ -165,19 +64,6 @@
           ],
           "columnsTo": [
             "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "estimates_daily_set_date_daily_sets_date_fk": {
-          "name": "estimates_daily_set_date_daily_sets_date_fk",
-          "tableFrom": "estimates",
-          "tableTo": "daily_sets",
-          "columnsFrom": [
-            "daily_set_date"
-          ],
-          "columnsTo": [
-            "date"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -221,6 +107,20 @@
         "true_answer": {
           "name": "true_answer",
           "type": "bigint unsigned",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sources": {
+          "name": "sources",
+          "type": "longtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "breakdown": {
+          "name": "breakdown",
+          "type": "longtext",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

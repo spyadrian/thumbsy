@@ -14,8 +14,17 @@ afterAll(close);
 
 // From samples/questions/lighthouse-steps.json, the first question of the
 // sample Daily Set that test/mariadb.ts schedules on this date.
-const lighthouse = { id: 'lighthouse-steps', trueAnswer: 76_650 };
+const lighthouse = {
+  id: 'lighthouse-steps',
+  trueAnswer: 76_650,
+  sourceUrl: 'https://example.org/pellmore-lighthouse/keepers-handbook',
+  firstFactor: 'Steps from the door to the lamp room',
+};
 const date = '2026-06-15';
+
+// From samples/questions/tidewell-fountain-bathtubs.json, in an informal
+// unit, scheduled by test/mariadb.ts in the Daily Set of the next date.
+const fountain = { id: 'tidewell-fountain-bathtubs', date: '2026-06-16' };
 
 function sendEstimate(
   questionId: string,
@@ -37,12 +46,55 @@ describe('POST an Estimate', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(revealResponse.parse(await response.json())).toEqual({
+    expect(revealResponse.parse(await response.json())).toMatchObject({
       estimate: 153_300,
       trueAnswer: 76_650,
       missFactor: 2,
       direction: 'too high',
     });
+  });
+
+  it('reveals the Sources and the Breakdown with its Factors', async () => {
+    const response = await sendEstimate(lighthouse.id, {
+      playerId: randomUUID(),
+      date,
+      estimate: 50_000,
+    });
+
+    const reveal = revealResponse.parse(await response.json());
+    expect(reveal.sources).toEqual([
+      {
+        title: expect.stringContaining('Pellmore') as unknown,
+        url: lighthouse.sourceUrl,
+      },
+    ]);
+    expect(reveal.breakdown.factors).toEqual([
+      {
+        label: lighthouse.firstFactor,
+        value: 105,
+        unit: 'steps',
+        operation: 'multiply',
+      },
+      expect.objectContaining({ value: 2, operation: 'multiply' }),
+      expect.objectContaining({ value: 365, operation: 'multiply' }),
+    ]);
+    expect(reveal.breakdown.dimension).toBeUndefined();
+  });
+
+  it("reveals the dimension of an informal unit's object in the Breakdown", async () => {
+    const response = await sendEstimate(fountain.id, {
+      playerId: randomUUID(),
+      date: fountain.date,
+      estimate: 1_000,
+    });
+
+    const reveal = revealResponse.parse(await response.json());
+    expect(reveal.breakdown.dimension).toBe(
+      'A Brimwater bathtub holds 180 litres.',
+    );
+    expect(reveal.breakdown.factors).toContainEqual(
+      expect.objectContaining({ value: 180, operation: 'divide' }),
+    );
   });
 
   it('reveals an exact Estimate as 1×', async () => {
@@ -74,9 +126,11 @@ describe('POST an Estimate', () => {
     });
 
     expect(second.status).toBe(409);
-    expect(estimateError.parse(await second.json())).toEqual({
+    const refusal: unknown = await second.json();
+    expect(estimateError.parse(refusal)).toEqual({
       error: 'already-estimated',
     });
+    expect(JSON.stringify(refusal)).not.toContain(lighthouse.sourceUrl);
   });
 
   it("accepts the same Player's Estimate for the same question in another date's Daily Set", async () => {
@@ -170,8 +224,21 @@ describe('POST an Estimate', () => {
     expect(response.status).toBe(400);
   });
 
-  it('refuses an Estimate for a question that is not in the Daily Set', async () => {
+  it('refuses an Estimate for a question that does not exist', async () => {
     const response = await sendEstimate('no-such-question', {
+      playerId: randomUUID(),
+      date,
+      estimate: 100,
+    });
+
+    expect(response.status).toBe(404);
+    expect(estimateError.parse(await response.json())).toEqual({
+      error: 'unknown-question',
+    });
+  });
+
+  it('refuses an Estimate for a question that is not in the Daily Set of the date', async () => {
+    const response = await sendEstimate(fountain.id, {
       playerId: randomUUID(),
       date,
       estimate: 100,

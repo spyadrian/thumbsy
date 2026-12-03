@@ -40,6 +40,8 @@ export async function loadSampleQuestions(db: Database): Promise<void> {
         wording: sql`VALUES(${questions.wording})`,
         unit: sql`VALUES(${questions.unit})`,
         trueAnswer: sql`VALUES(${questions.trueAnswer})`,
+        sources: sql`VALUES(${questions.sources})`,
+        breakdown: sql`VALUES(${questions.breakdown})`,
       },
     });
 }
