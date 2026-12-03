@@ -3,9 +3,9 @@ import {
   type EstimateError,
   type RevealResponse,
 } from '@thumbsy/contract';
-import { missFactor } from '@thumbsy/core';
 import { eq } from 'drizzle-orm';
 import type { Database } from './database';
+import { revealQuestion } from './reveal';
 import { estimates, questions } from './schema';
 
 type RefusalStatus = 400 | 404 | 409;
@@ -30,7 +30,11 @@ export async function recordEstimate(
   const { playerId, estimate } = request.data;
 
   const [question] = await db
-    .select({ trueAnswer: questions.trueAnswer })
+    .select({
+      trueAnswer: questions.trueAnswer,
+      sources: questions.sources,
+      breakdown: questions.breakdown,
+    })
     .from(questions)
     .where(eq(questions.id, questionId));
   if (!question) {
@@ -48,16 +52,7 @@ export async function recordEstimate(
     throw error;
   }
 
-  const miss = missFactor(estimate, question.trueAnswer);
-  return {
-    ok: true,
-    reveal: {
-      estimate,
-      trueAnswer: question.trueAnswer,
-      missFactor: miss.factor,
-      direction: miss.direction,
-    },
-  };
+  return { ok: true, reveal: revealQuestion(question, estimate) };
 }
 
 function refuse(
