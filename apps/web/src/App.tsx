@@ -12,6 +12,7 @@ import {
   type DailySetResult,
   type EstimateResult,
 } from './api';
+import { DailyScore } from './DailyScore';
 import { localDate } from './localDate';
 import { playerId } from './playerId';
 import { Reveal } from './Reveal';
@@ -125,6 +126,11 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
         You have played today's Daily Set. Come back tomorrow for the next one.
       </p>
       {dailySet.fromArchive && <p>From the archive</p>}
+      <DailyScore
+        reveals={dailySet.questions.flatMap((question) =>
+          question.reveal ? [question.reveal] : [],
+        )}
+      />
       <ol>
         {dailySet.questions.map(
           (question) =>

@@ -1,4 +1,5 @@
 export { combineFactors, type CombinableFactor } from './combineFactors';
+export { dailyScore } from './dailyScore';
 export { formatFactorValue, formatMissFactor } from './displayRounding';
 export { groupThousands } from './groupThousands';
 export { missFactor, type MissDirection, type MissFactor } from './missFactor';

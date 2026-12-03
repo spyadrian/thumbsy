@@ -47,6 +47,7 @@ test('a Player plays the three questions in order, then sees the Daily Set compl
 
   await expect(page.getByText(completed)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0);
+  await expectDailyScore(page);
 
   await page.goto('/');
 
@@ -55,7 +56,20 @@ test('a Player plays the three questions in order, then sees the Daily Set compl
     await expect(page.getByText(question.trueAnswer)).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Send' })).toHaveCount(0);
+  await expectDailyScore(page);
 });
+
+// Estimates 100,000, 1,000,000 and 500,000 miss by about 1.30×, 1.26× and
+// 1.14×, whose geometric mean is about 1.23×.
+async function expectDailyScore(page: Page) {
+  const score = page.getByRole('region', { name: 'Daily Score' });
+  await expect(score.getByText('Daily Score: 1.2×')).toBeVisible();
+  await expect(score.getByRole('listitem')).toHaveText([
+    'Question 1: 1.3× too high',
+    'Question 2: 1.3× too low',
+    'Question 3: 1.1× too high',
+  ]);
+}
 
 test('reloading mid-set resumes at the first unanswered question', async ({
   page,
