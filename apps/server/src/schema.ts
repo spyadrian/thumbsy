@@ -1,4 +1,4 @@
-import type { Breakdown, Source } from '@thumbsy/contract';
+import type { Breakdown, Frame, Source } from '@thumbsy/contract';
 import { sql } from 'drizzle-orm';
 import {
   customType,
@@ -28,6 +28,7 @@ function jsonText<T>(name: string) {
 export const questions = mysqlTable('questions', {
   id: varchar('id', { length: 100 }).primaryKey(),
   wording: text('wording').notNull(),
+  frame: jsonText<Frame>('frame').notNull(),
   unit: varchar('unit', { length: 100 }).notNull(),
   trueAnswer: bigint('true_answer', {
     mode: 'number',

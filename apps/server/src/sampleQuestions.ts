@@ -1,9 +1,8 @@
 import { questionFile, type QuestionFile } from '@thumbsy/contract';
-import { sql } from 'drizzle-orm';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Database } from './database';
-import { questions } from './schema';
+import { publishQuestions } from './publishQuestions';
 
 /** The fictional questions committed in this repository, for development and tests. */
 const sampleQuestionsFolder = fileURLToPath(
@@ -28,20 +27,7 @@ async function readSampleQuestions(): Promise<QuestionFile[]> {
   );
 }
 
-/** Stores the sample questions, updating those already stored. */
+/** Stores the sample questions as a publish would, updating those already stored. */
 export async function loadSampleQuestions(db: Database): Promise<void> {
-  const samples = await readSampleQuestions();
-  if (samples.length === 0) return;
-  await db
-    .insert(questions)
-    .values(samples)
-    .onDuplicateKeyUpdate({
-      set: {
-        wording: sql`VALUES(${questions.wording})`,
-        unit: sql`VALUES(${questions.unit})`,
-        trueAnswer: sql`VALUES(${questions.trueAnswer})`,
-        sources: sql`VALUES(${questions.sources})`,
-        breakdown: sql`VALUES(${questions.breakdown})`,
-      },
-    });
+  await publishQuestions(db, await readSampleQuestions());
 }

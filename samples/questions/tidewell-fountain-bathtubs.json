@@ -1,6 +1,7 @@
 {
   "id": "tidewell-fountain-bathtubs",
   "wording": "How many Brimwater bathtubs of water does the Tidewell town fountain pour out in a day?",
+  "frame": { "place": "The Tidewell town fountain", "period": "A day" },
   "unit": "Brimwater bathtubs",
   "trueAnswer": 2400,
   "sources": [

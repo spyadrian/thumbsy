@@ -1,6 +1,7 @@
 {
   "id": "marrowdale-buttons",
   "wording": "How many buttons does the Marrowdale uniform factory sew in a week?",
+  "frame": { "place": "The Marrowdale uniform factory", "period": "A week" },
   "unit": "buttons",
   "trueAnswer": 1260000,
   "sources": [

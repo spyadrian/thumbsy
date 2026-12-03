@@ -9,6 +9,7 @@
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
+    "@thumbsy/core": "*",
     "zod": "^4.6.7"
   }
 }

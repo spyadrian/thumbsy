@@ -1,6 +1,7 @@
 {
   "id": "quillon-ferry-passengers",
   "wording": "How many passengers does the Quillon island ferry carry in a year?",
+  "frame": { "place": "The Quillon island ferry", "period": "A year" },
   "unit": "passengers",
   "trueAnswer": 438000,
   "sources": [

@@ -2,6 +2,7 @@ import {
   audienceFiguresPath,
   dailySetRoute,
   estimateRoute,
+  publishQuestionsPath,
   statusPath,
 } from '@thumbsy/contract';
 import { Hono } from 'hono';
@@ -10,6 +11,7 @@ import { readAudienceFigures } from './audienceFigures';
 import { readDailySet } from './dailySet';
 import type { Database } from './database';
 import { recordEstimate } from './estimate';
+import { receivePublishedQuestions } from './publishQuestions';
 import { readStatus } from './status';
 
 export interface AppDependencies {
@@ -51,6 +53,14 @@ export function createApp({
     );
     return outcome.ok
       ? c.json(outcome.reveal, 201)
+      : c.json(outcome.error, outcome.status);
+  });
+
+  app.post(publishQuestionsPath, async (c) => {
+    const body: unknown = await c.req.json().catch(() => undefined);
+    const outcome = await receivePublishedQuestions(db, body);
+    return outcome.ok
+      ? c.json(outcome.published)
       : c.json(outcome.error, outcome.status);
   });
 

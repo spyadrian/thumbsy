@@ -1,6 +1,7 @@
 {
   "id": "lighthouse-steps",
   "wording": "How many steps does a keeper climb in a year to light the Pellmore lighthouse every evening?",
+  "frame": { "place": "The Pellmore lighthouse", "period": "A year" },
   "unit": "steps",
   "trueAnswer": 76650,
   "sources": [
