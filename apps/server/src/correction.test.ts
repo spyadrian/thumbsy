@@ -29,6 +29,7 @@ const dates = {
   wording: '2026-11-23',
   sources: '2026-11-24',
   afterwards: '2026-11-25',
+  unit: '2026-11-26',
 };
 
 /** A valid question under an identifier no other test uses. */
@@ -242,6 +243,25 @@ describe('correcting a published question', () => {
       corrected: true,
       breakdown: { dimension: 'A kettle holds 1.7 l' },
     });
+  });
+
+  it('treats a change of unit as a correction: marks it corrected and recounts its Distribution', async () => {
+    const server = await serverWithNewDailySet(dates.unit);
+    const [first] = server.questions as [QuestionFile];
+    const { playerId: player } = await server.estimate(first.id, 6000);
+    expect((await server.distribution(first.id, player)).estimateCount).toBe(1);
+    await server.estimate(first.id, 6000);
+
+    const outcomes = await server.publish([{ ...first, unit: 'litres' }]);
+
+    expect(outcomes).toEqual([
+      { id: first.id, outcome: 'updated', changed: ['unit'] },
+    ]);
+    expect((await server.reveals(player))[0]).toMatchObject({
+      corrected: true,
+    });
+    // The cache never expires on its own: only a dropped one counts the second.
+    expect((await server.distribution(first.id, player)).estimateCount).toBe(2);
   });
 
   it('does not mark a question corrected when only its wording changes', async () => {

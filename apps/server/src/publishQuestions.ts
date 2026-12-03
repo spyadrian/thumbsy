@@ -55,8 +55,12 @@ const fields: readonly QuestionField[] = [
   'breakdown',
 ];
 
-/** The fields whose change makes Players' results differ. */
+/**
+ * The fields whose change makes Players' results differ: a new unit changes
+ * what the True Answer and every Estimate counted.
+ */
 const correctedFields: readonly QuestionField[] = [
+  'unit',
   'trueAnswer',
   'sources',
   'breakdown',
