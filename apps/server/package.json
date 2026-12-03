@@ -1,0 +1,23 @@
+{
+  "name": "@thumbsy/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@thumbsy/contract": "*",
+    "@thumbsy/core": "*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "mysql2": "^3.26.1"
+  },
+  "devDependencies": {
+    "@testcontainers/mariadb": "^12.2.2",
+    "tsx": "^4.23.15"
+  }
+}

@@ -1,0 +1,22 @@
+import { serve } from '@hono/node-server';
+import { groupThousands } from '@thumbsy/core';
+import { createApp } from './app';
+import { connectDatabase } from './database';
+import { readStatus } from './status';
+
+const port = Number(process.env.PORT ?? 3000);
+// Defaults to the local database started by compose.yaml.
+const databaseUrl =
+  process.env.DATABASE_URL ?? 'mysql://thumbsy:thumbsy@127.0.0.1:3307/thumbsy';
+
+const { db } = connectDatabase(databaseUrl);
+
+// Fail at start-up rather than on the first request if the database is unreachable.
+const status = await readStatus(db);
+console.log(
+  `Connected to MariaDB ${status.databaseVersion}, up for ${groupThousands(status.databaseUptimeSeconds)} seconds`,
+);
+
+serve({ fetch: createApp({ db }).fetch, port }, (info) => {
+  console.log(`Server listening on http://localhost:${info.port}`);
+});
