@@ -1,0 +1,39 @@
+{
+  "id": "tidewell-fountain-bathtubs",
+  "wording": "How many Brimwater bathtubs of water does the Tidewell town fountain pour out in a day?",
+  "unit": "Brimwater bathtubs",
+  "trueAnswer": 2400,
+  "sources": [
+    {
+      "title": "Tidewell Water Board, Fountain flow survey 2025 (fictional)",
+      "url": "https://example.org/tidewell-water-board/fountain-flow-2025"
+    },
+    {
+      "title": "Brimwater Baths, Product sheet of the classic bathtub (fictional)",
+      "url": "https://example.org/brimwater-baths/classic-bathtub"
+    }
+  ],
+  "breakdown": {
+    "dimension": "A Brimwater bathtub holds 180 litres.",
+    "factors": [
+      {
+        "label": "Water the fountain pours out each second",
+        "value": 5,
+        "unit": "litres",
+        "operation": "multiply"
+      },
+      {
+        "label": "Seconds in a day",
+        "value": 86400,
+        "unit": "seconds",
+        "operation": "multiply"
+      },
+      {
+        "label": "Water in one Brimwater bathtub",
+        "value": 180,
+        "unit": "litres",
+        "operation": "divide"
+      }
+    ]
+  }
+}

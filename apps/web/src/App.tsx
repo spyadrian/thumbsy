@@ -1,8 +1,9 @@
 import type { QuestionResponse, RevealResponse } from '@thumbsy/contract';
-import { groupThousands, parseEstimate } from '@thumbsy/core';
+import { parseEstimate } from '@thumbsy/core';
 import { useEffect, useState, type FormEvent } from 'react';
 import { fetchQuestion, sendEstimate, type EstimateResult } from './api';
 import { playerId } from './playerId';
+import { Reveal } from './Reveal';
 
 type Page =
   | { state: 'loading' }
@@ -105,32 +106,4 @@ function Question({ question }: { question: QuestionResponse }) {
       {sending.state === 'refused' && <p>{refusals[sending.refusal]}</p>}
     </>
   );
-}
-
-function Reveal({
-  question,
-  reveal,
-}: {
-  question: QuestionResponse;
-  reveal: RevealResponse;
-}) {
-  return (
-    <>
-      <p>{question.wording}</p>
-      <p>
-        Your Estimate: {groupThousands(reveal.estimate)} {question.unit}
-      </p>
-      <p>
-        {formatFactor(reveal.missFactor)}× {reveal.direction}
-      </p>
-      <p>
-        True Answer: {groupThousands(reveal.trueAnswer)} {question.unit}
-      </p>
-    </>
-  );
-}
-
-// Display rounding moves to core with the full reveal (ticket 06).
-function formatFactor(factor: number): string {
-  return factor.toLocaleString('en', { maximumFractionDigits: 1 });
 }

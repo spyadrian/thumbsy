@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { positiveQuantity } from './question';
+import { reveal } from './reveal';
 
 /** Route pattern for sending an Estimate, as the server declares it. */
 export const estimateRoute = '/api/questions/:questionId/estimates';
@@ -17,12 +18,7 @@ export const estimateRequest = z.object({
 export type EstimateRequest = z.infer<typeof estimateRequest>;
 
 /** The answer to an Estimate: the first time the True Answer is sent. */
-export const revealResponse = z.object({
-  estimate: positiveQuantity,
-  trueAnswer: positiveQuantity,
-  missFactor: z.number().min(1),
-  direction: z.enum(['too high', 'too low', 'exact']),
-});
+export const revealResponse = reveal;
 
 export type RevealResponse = z.infer<typeof revealResponse>;
 

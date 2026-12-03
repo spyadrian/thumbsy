@@ -15,7 +15,15 @@ const app = createApp({ db });
 afterAll(close);
 
 // From samples/questions/lighthouse-steps.json, the first sample question.
-const lighthouse = { id: 'lighthouse-steps', trueAnswer: 76_650 };
+const lighthouse = {
+  id: 'lighthouse-steps',
+  trueAnswer: 76_650,
+  sourceUrl: 'https://example.org/pellmore-lighthouse/keepers-handbook',
+  firstFactor: 'Steps from the door to the lamp room',
+};
+
+// From samples/questions/tidewell-fountain-bathtubs.json, in an informal unit.
+const fountain = { id: 'tidewell-fountain-bathtubs' };
 
 function sendEstimate(
   questionId: string,
@@ -29,7 +37,7 @@ function sendEstimate(
 }
 
 describe(`GET ${currentQuestionPath}`, () => {
-  it('serves a sample question without its True Answer', async () => {
+  it('serves a sample question without its True Answer, Source or Breakdown', async () => {
     const response = await app.request(currentQuestionPath);
 
     expect(response.status).toBe(200);
@@ -39,7 +47,10 @@ describe(`GET ${currentQuestionPath}`, () => {
       wording: expect.stringContaining('lighthouse') as unknown,
       unit: 'steps',
     });
-    expect(JSON.stringify(body)).not.toContain(String(lighthouse.trueAnswer));
+    const text = JSON.stringify(body);
+    expect(text).not.toContain(String(lighthouse.trueAnswer));
+    expect(text).not.toContain(lighthouse.sourceUrl);
+    expect(text).not.toContain(lighthouse.firstFactor);
   });
 });
 
@@ -51,12 +62,53 @@ describe('POST an Estimate', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(revealResponse.parse(await response.json())).toEqual({
+    expect(revealResponse.parse(await response.json())).toMatchObject({
       estimate: 153_300,
       trueAnswer: 76_650,
       missFactor: 2,
       direction: 'too high',
     });
+  });
+
+  it('reveals the Sources and the Breakdown with its Factors', async () => {
+    const response = await sendEstimate(lighthouse.id, {
+      playerId: randomUUID(),
+      estimate: 50_000,
+    });
+
+    const reveal = revealResponse.parse(await response.json());
+    expect(reveal.sources).toEqual([
+      {
+        title: expect.stringContaining('Pellmore') as unknown,
+        url: lighthouse.sourceUrl,
+      },
+    ]);
+    expect(reveal.breakdown.factors).toEqual([
+      {
+        label: lighthouse.firstFactor,
+        value: 105,
+        unit: 'steps',
+        operation: 'multiply',
+      },
+      expect.objectContaining({ value: 2, operation: 'multiply' }),
+      expect.objectContaining({ value: 365, operation: 'multiply' }),
+    ]);
+    expect(reveal.breakdown.dimension).toBeUndefined();
+  });
+
+  it("reveals the dimension of an informal unit's object in the Breakdown", async () => {
+    const response = await sendEstimate(fountain.id, {
+      playerId: randomUUID(),
+      estimate: 1_000,
+    });
+
+    const reveal = revealResponse.parse(await response.json());
+    expect(reveal.breakdown.dimension).toBe(
+      'A Brimwater bathtub holds 180 litres.',
+    );
+    expect(reveal.breakdown.factors).toContainEqual(
+      expect.objectContaining({ value: 180, operation: 'divide' }),
+    );
   });
 
   it('reveals an exact Estimate as 1×', async () => {
@@ -85,9 +137,11 @@ describe('POST an Estimate', () => {
     });
 
     expect(second.status).toBe(409);
-    expect(estimateError.parse(await second.json())).toEqual({
+    const refusal: unknown = await second.json();
+    expect(estimateError.parse(refusal)).toEqual({
       error: 'already-estimated',
     });
+    expect(JSON.stringify(refusal)).not.toContain(lighthouse.sourceUrl);
   });
 
   it('accepts Estimates from different Players for the same question', async () => {
