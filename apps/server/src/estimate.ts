@@ -8,13 +8,12 @@ import { eq } from 'drizzle-orm';
 import { findDailySet } from './dailySet';
 import type { Database } from './database';
 import { revealQuestion } from './reveal';
+import { refuse, type Refusal } from './refusal';
 import { estimates, questions } from './schema';
-
-type RefusalStatus = 400 | 404 | 409;
 
 export type EstimateOutcome =
   | { ok: true; reveal: RevealResponse }
-  | { ok: false; status: RefusalStatus; error: EstimateError };
+  | Refusal<EstimateError['error'], 400 | 404 | 409>;
 
 /**
  * Records a Player's one Estimate for a question of the Daily Set of a date,
@@ -68,13 +67,6 @@ export async function recordEstimate(
   }
 
   return { ok: true, reveal: revealQuestion(question, estimate) };
-}
-
-function refuse(
-  status: RefusalStatus,
-  error: EstimateError['error'],
-): EstimateOutcome {
-  return { ok: false, status, error: { error } };
 }
 
 /** MariaDB reports a broken unique index as ER_DUP_ENTRY; Drizzle wraps it. */

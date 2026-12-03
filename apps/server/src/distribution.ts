@@ -1,5 +1,4 @@
 import {
-  calendarDate,
   distributionQuery,
   type DistributionError,
   type DistributionResponse,
@@ -12,13 +11,12 @@ import {
 import { and, eq } from 'drizzle-orm';
 import type { Database } from './database';
 import type { DistributionCache } from './distributionCache';
+import { readPlayerRequest, refuse, type Refusal } from './refusal';
 import { estimates, questions } from './schema';
-
-type RefusalStatus = 400 | 404;
 
 export type DistributionOutcome =
   | { ok: true; distribution: DistributionResponse }
-  | { ok: false; status: RefusalStatus; error: DistributionError };
+  | Refusal<DistributionError['error'], 400 | 404>;
 
 /**
  * Where a Player's Estimate sits among all Estimates for a question in the
@@ -33,13 +31,8 @@ export async function readDistribution(
   questionId: string,
   query: unknown,
 ): Promise<DistributionOutcome> {
-  if (!calendarDate.safeParse(date).success) {
-    return refuse(400, 'invalid-date');
-  }
-  const request = distributionQuery.safeParse(query);
-  if (!request.success) {
-    return refuse(400, 'invalid-player');
-  }
+  const request = readPlayerRequest(date, query, distributionQuery);
+  if (!request.ok) return request;
 
   const [own] = await db
     .select({ value: estimates.value, trueAnswer: questions.trueAnswer })
@@ -47,7 +40,7 @@ export async function readDistribution(
     .innerJoin(questions, eq(questions.id, estimates.questionId))
     .where(
       and(
-        eq(estimates.playerId, request.data.playerId),
+        eq(estimates.playerId, request.playerId),
         eq(estimates.questionId, questionId),
         eq(estimates.dailySetDate, date),
       ),
@@ -89,11 +82,4 @@ export async function readDistribution(
       closerThanPercent: place.closerThanPercent,
     },
   };
-}
-
-function refuse(
-  status: RefusalStatus,
-  error: DistributionError['error'],
-): DistributionOutcome {
-  return { ok: false, status, error: { error } };
 }

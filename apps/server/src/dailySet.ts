@@ -1,5 +1,4 @@
 import {
-  calendarDate,
   dailySetQuery,
   type DailySetError,
   type DailySetQuestion,
@@ -9,13 +8,12 @@ import { isTodaySomewhere } from '@thumbsy/core';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from './database';
 import { revealQuestion } from './reveal';
+import { readPlayerRequest, refuse, type Refusal } from './refusal';
 import { dailySets, estimates, questions } from './schema';
-
-type RefusalStatus = 400 | 404;
 
 export type DailySetOutcome =
   | { ok: true; dailySet: DailySetResponse }
-  | { ok: false; status: RefusalStatus; error: DailySetError };
+  | Refusal<DailySetError['error'], 400 | 404>;
 
 /**
  * The Daily Set of a Player's local date, served only while that date is
@@ -28,13 +26,8 @@ export async function readDailySet(
   date: string,
   query: unknown,
 ): Promise<DailySetOutcome> {
-  if (!calendarDate.safeParse(date).success) {
-    return refuse(400, 'invalid-date');
-  }
-  const request = dailySetQuery.safeParse(query);
-  if (!request.success) {
-    return refuse(400, 'invalid-player');
-  }
+  const request = readPlayerRequest(date, query, dailySetQuery);
+  if (!request.ok) return request;
   if (!isTodaySomewhere(date, now)) {
     return refuse(404, 'not-today');
   }
@@ -53,7 +46,7 @@ export async function readDailySet(
       .from(estimates)
       .where(
         and(
-          eq(estimates.playerId, request.data.playerId),
+          eq(estimates.playerId, request.playerId),
           eq(estimates.dailySetDate, date),
         ),
       ),
@@ -108,11 +101,4 @@ export async function findDailySet(
       fromArchive: row.fromArchive,
     }
   );
-}
-
-function refuse(
-  status: RefusalStatus,
-  error: DailySetError['error'],
-): DailySetOutcome {
-  return { ok: false, status, error: { error } };
 }
