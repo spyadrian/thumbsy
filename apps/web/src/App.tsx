@@ -75,16 +75,18 @@ function firstUnanswered(questions: readonly DailySetQuestion[]) {
   return index === -1 ? undefined : index;
 }
 
+/**
+ * The questions of the Daily Set one at a time, from the first unanswered.
+ * An answered question shows its reveal, which can be reopened all day; only
+ * an unanswered one mounts the number pad.
+ */
 function DailySet({ dailySet }: { dailySet: DailySetResponse }) {
   const [questions, setQuestions] = useState(dailySet.questions);
   const [shown, setShown] = useState(() => firstUnanswered(questions));
   const question = shown === undefined ? undefined : questions[shown];
+  const next = firstUnanswered(questions);
 
-  if (
-    shown === undefined ||
-    !question ||
-    firstUnanswered(questions) === undefined
-  ) {
+  if (shown === undefined || !question || next === undefined) {
     return <Completed dailySet={{ ...dailySet, questions }} />;
   }
 
@@ -102,21 +104,61 @@ function DailySet({ dailySet }: { dailySet: DailySetResponse }) {
       <p>
         Question {shown + 1} of {questions.length}
       </p>
-      <Question
-        key={question.id}
-        date={dailySet.date}
-        question={question}
-        onRevealed={revealed}
-      />
-      {question.reveal && (
-        <button
-          type="button"
-          onClick={() => setShown(firstUnanswered(questions))}
-        >
-          Next question
-        </button>
+      {question.reveal ? (
+        <>
+          <Reveal
+            key={question.id}
+            date={dailySet.date}
+            question={question}
+            reveal={question.reveal}
+          />
+          <button type="button" onClick={() => setShown(next)}>
+            Next question
+          </button>
+        </>
+      ) : (
+        <Question
+          key={question.id}
+          date={dailySet.date}
+          question={question}
+          onRevealed={revealed}
+        />
       )}
+      <AnsweredToday questions={questions} shown={shown} onReopen={setShown} />
     </>
+  );
+}
+
+/** Buttons to reopen the reveal of each question answered so far today. */
+function AnsweredToday({
+  questions,
+  shown,
+  onReopen,
+}: {
+  questions: readonly DailySetQuestion[];
+  shown: number;
+  onReopen: (index: number) => void;
+}) {
+  if (!questions.some((question) => question.reveal)) return null;
+  return (
+    <nav aria-label="Today's results">
+      <ul>
+        {questions.map(
+          (question, index) =>
+            question.reveal && (
+              <li key={question.id}>
+                <button
+                  type="button"
+                  aria-current={index === shown ? 'true' : undefined}
+                  onClick={() => onReopen(index)}
+                >
+                  Reopen question {index + 1}
+                </button>
+              </li>
+            ),
+        )}
+      </ul>
+    </nav>
   );
 }
 
@@ -165,7 +207,6 @@ const refusals: Record<Refusal, string> = {
 type Sending =
   | { state: 'idle' }
   | { state: 'sending' }
-  | { state: 'revealed'; reveal: RevealResponse }
   | { state: 'refused'; refusal: Refusal }
   | { state: 'failed' };
 
@@ -190,19 +231,11 @@ function Question({
         date,
         estimate,
       );
-      setSending(
-        result.ok
-          ? { state: 'revealed', reveal: result.reveal }
-          : { state: 'refused', refusal: result.error },
-      );
       if (result.ok) onRevealed(result.reveal);
+      else setSending({ state: 'refused', refusal: result.error });
     } catch {
       setSending({ state: 'failed' });
     }
-  }
-
-  if (sending.state === 'revealed') {
-    return <Reveal date={date} question={question} reveal={sending.reveal} />;
   }
 
   return (

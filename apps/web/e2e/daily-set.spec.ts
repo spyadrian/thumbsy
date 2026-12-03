@@ -88,6 +88,39 @@ test('reloading mid-set resumes at the first unanswered question', async ({
   await expect(page.getByText(dailySet[1].trueAnswer)).toHaveCount(0);
 });
 
+test('a Player reopens an answered reveal during the Daily Set, also after a reload', async ({
+  page,
+}) => {
+  const send = page.getByRole('button', { name: 'Send' });
+  await page.goto('/');
+  await answer(page, 0, '100000');
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await expect(page.getByText(dailySet[1].wording)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Reopen question 1' }).click();
+
+  await expect(page.getByText(dailySet[0].trueAnswer)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Breakdown' })).toBeVisible();
+  await expect(send).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await answer(page, 1, '1000000');
+  await page.reload();
+  await expect(page.getByText('Question 3 of 3')).toBeVisible();
+  await expect(send).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Reopen question 2' }).click();
+
+  await expect(page.getByText(dailySet[1].trueAnswer)).toBeVisible();
+  await expect(send).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Reopen question 1' }).click();
+  await expect(page.getByText(dailySet[0].trueAnswer)).toBeVisible();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await answer(page, 2, '500000');
+  await expect(page.getByText(completed)).toBeVisible();
+});
+
 test.describe('across local midnight', () => {
   test.use({ timezoneId: 'UTC' });
 
