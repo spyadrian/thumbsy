@@ -9,6 +9,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- `.scratch/` is local only: it is gitignored and must never be committed
+- Work closes through a pull request to `main`: open the PR (draft while in progress) and mark it ready for review when done. Resolve the tickets' `Status:` once the PR is opened for review; the maintainer merges it
 
 ## When a skill says "publish to the issue tracker"
 
