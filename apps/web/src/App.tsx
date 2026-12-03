@@ -16,6 +16,7 @@ import { localDate } from './localDate';
 import { NumberPad } from './NumberPad';
 import { playerId } from './playerId';
 import { Reveal } from './Reveal';
+import { Streak } from './Streak';
 
 type Page =
   | { state: 'loading' }
@@ -125,6 +126,7 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
       <p>
         You have played today's Daily Set. Come back tomorrow for the next one.
       </p>
+      <Streak date={dailySet.date} />
       {dailySet.fromArchive && <p>From the archive</p>}
       <DailyScore
         reveals={dailySet.questions.flatMap((question) =>
@@ -136,7 +138,11 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
           (question) =>
             question.reveal && (
               <li key={question.id}>
-                <Reveal question={question} reveal={question.reveal} />
+                <Reveal
+                  date={dailySet.date}
+                  question={question}
+                  reveal={question.reveal}
+                />
               </li>
             ),
         )}
@@ -196,7 +202,7 @@ function Question({
   }
 
   if (sending.state === 'revealed') {
-    return <Reveal question={question} reveal={sending.reveal} />;
+    return <Reveal date={date} question={question} reveal={sending.reveal} />;
   }
 
   return (
