@@ -18,6 +18,22 @@ import { playerId } from './playerId';
 import { Reveal } from './Reveal';
 import { Streak } from './Streak';
 
+type Refusal =
+  | Extract<DailySetResult, { ok: false }>['error']
+  | Extract<EstimateResult, { ok: false }>['error'];
+
+/** What the Player reads when the server refuses a request, by refusal code. */
+const refusals: Record<Refusal, string> = {
+  'not-today':
+    "This device's date is not today anywhere on Earth: the Daily Set has ended or its clock is wrong. Check its clock and reload the page.",
+  'no-daily-set': 'There is no Daily Set for today yet. Come back later.',
+  'invalid-date': "This device's date could not be read. Check its clock.",
+  'invalid-player': 'This device could not be recognised. Reload the page.',
+  'already-estimated': 'You have already sent an Estimate for this question.',
+  'invalid-estimate': 'An Estimate must be a whole number of at least 1.',
+  'unknown-question': 'This question no longer exists.',
+};
+
 type Page =
   | { state: 'loading' }
   | { state: 'ready'; dailySet: DailySetResponse }
@@ -26,17 +42,6 @@ type Page =
       reason: Extract<DailySetResult, { ok: false }>['error'];
     }
   | { state: 'failed' };
-
-const unavailable: Record<
-  Extract<Page, { state: 'unavailable' }>['reason'],
-  string
-> = {
-  'not-today':
-    "This device's date does not match today's date anywhere on Earth. Check its clock.",
-  'no-daily-set': 'There is no Daily Set for today yet. Come back later.',
-  'invalid-date': "This device's date could not be read. Check its clock.",
-  'invalid-player': 'This device could not be recognised. Reload the page.',
-};
 
 /** The Daily Set of the Player's local date, resumed where they left it. Unstyled. */
 export function App() {
@@ -63,7 +68,7 @@ export function App() {
       <h1>Thumbsy</h1>
       {page.state === 'loading' && <p>Loading today's Daily Set…</p>}
       {page.state === 'ready' && <DailySet dailySet={page.dailySet} />}
-      {page.state === 'unavailable' && <p>{unavailable[page.reason]}</p>}
+      {page.state === 'unavailable' && <p>{refusals[page.reason]}</p>}
       {page.state === 'failed' && <p>The server could not be reached.</p>}
     </main>
   );
@@ -193,21 +198,13 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
   );
 }
 
-type Refusal = Extract<EstimateResult, { ok: false }>['error'];
-
-const refusals: Record<Refusal, string> = {
-  'already-estimated': 'You have already sent an Estimate for this question.',
-  'invalid-estimate': 'An Estimate must be a whole number of at least 1.',
-  'invalid-player': 'This device could not be recognised. Reload the page.',
-  'invalid-date': "This device's date could not be read. Check its clock.",
-  'not-today': 'This Daily Set has ended everywhere on Earth. Reload the page.',
-  'unknown-question': 'This question no longer exists.',
-};
-
 type Sending =
   | { state: 'idle' }
   | { state: 'sending' }
-  | { state: 'refused'; refusal: Refusal }
+  | {
+      state: 'refused';
+      refusal: Extract<EstimateResult, { ok: false }>['error'];
+    }
   | { state: 'failed' };
 
 function Question({
