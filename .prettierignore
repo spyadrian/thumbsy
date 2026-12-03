@@ -1,0 +1,5 @@
+package-lock.json
+.scratch/
+**/dist/
+**/playwright-report/
+**/test-results/

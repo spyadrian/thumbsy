@@ -22,3 +22,11 @@ Thumbs.db
 .idea/
 *.swp
 *~
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Test reports
+playwright-report/
+test-results/
