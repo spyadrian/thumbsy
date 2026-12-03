@@ -1,0 +1,61 @@
+# Thumbsy
+
+Thumbsy is a daily quiz of educational questions that reward reasoning over memory. This glossary fixes the words used to talk about questions, answers and scoring.
+
+## Language
+
+### Questions
+
+**Estimation Question**:
+A question whose answer is a single positive quantity that the player can reason towards by multiplying a few easy-to-guess factors.
+_Avoid_: Fermi question, trivia question, quiz item
+
+**True Answer**:
+The figure an Estimation Question is scored against: either a published figure or a simple calculation from published figures, each with its Source.
+_Avoid_: Correct answer, solution, real value
+
+**Source**:
+The publication a True Answer is taken from.
+_Avoid_: Reference, citation
+
+**Frame**:
+The unit, place and period that make an Estimation Question unambiguous, such as "per day", "in Switzerland", "in 2025".
+_Avoid_: Scope, context
+
+**Breakdown**:
+One possible decomposition of the True Answer into Factors, shown after the player has answered to teach the method.
+_Avoid_: Explanation, solution, walkthrough
+
+**Factor**:
+One easy-to-guess quantity in a Breakdown, such as a population, a proportion or a frequency.
+_Avoid_: Step, term, component
+
+### Play
+
+**Player**:
+A person playing Thumbsy, with or without an account.
+_Avoid_: User, account, visitor
+
+**Estimate**:
+The single number a Player submits for an Estimation Question. A Player gets one Estimate per question.
+_Avoid_: Guess, answer, attempt
+
+**Miss Factor**:
+How many times too high or too low an Estimate is compared with the True Answer: the larger of estimate ÷ true answer and true answer ÷ estimate. 1× is perfect and lower is better.
+_Avoid_: Score, error, accuracy
+
+**Daily Set**:
+The three questions published for one calendar date, the same for every Player and in the same order. Each Player receives it at their own local midnight.
+_Avoid_: Daily quiz, round, puzzle
+
+**Daily Score**:
+A Player's result for a Daily Set: the geometric mean of their three Miss Factors.
+_Avoid_: Total, average, points
+
+**Streak**:
+The number of consecutive calendar dates on which a Player has completed the Daily Set.
+_Avoid_: Run, chain
+
+**Distribution**:
+The bar chart showing where a Player's Estimate sits among all other Players' Estimates for the same question.
+_Avoid_: Leaderboard, ranking, histogram
