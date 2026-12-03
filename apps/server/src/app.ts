@@ -1,5 +1,12 @@
-import { dailySetRoute, estimateRoute, statusPath } from '@thumbsy/contract';
+import {
+  audienceFiguresPath,
+  dailySetRoute,
+  estimateRoute,
+  statusPath,
+} from '@thumbsy/contract';
 import { Hono } from 'hono';
+import { adminAuth } from './adminAuth';
+import { readAudienceFigures } from './audienceFigures';
 import { readDailySet } from './dailySet';
 import type { Database } from './database';
 import { recordEstimate } from './estimate';
@@ -9,13 +16,17 @@ export interface AppDependencies {
   db: Database;
   /** The current instant; tests inject one to check the date rule. */
   now?: () => Date;
+  /** Guards the maintainer operations under /api/admin; without one they refuse every request. */
+  adminSecret?: string;
 }
 
 export function createApp({
   db,
   now = () => new Date(),
+  adminSecret,
 }: AppDependencies): Hono {
   const app = new Hono();
+  app.use('/api/admin/*', adminAuth(adminSecret));
   app.get(statusPath, async (c) => c.json(await readStatus(db)));
 
   app.get(dailySetRoute, async (c) => {
@@ -42,6 +53,10 @@ export function createApp({
       ? c.json(outcome.reveal, 201)
       : c.json(outcome.error, outcome.status);
   });
+
+  app.get(audienceFiguresPath, async (c) =>
+    c.json(await readAudienceFigures(db)),
+  );
 
   return app;
 }

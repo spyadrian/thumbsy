@@ -1,3 +1,12 @@
+export {
+  adminError,
+  audienceFiguresPath,
+  audienceFiguresResponse,
+  dateFigures,
+  type AdminError,
+  type AudienceFiguresResponse,
+  type DateFigures,
+} from './audienceFigures';
 export { calendarDate } from './calendarDate';
 export {
   dailySetError,
