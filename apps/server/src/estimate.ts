@@ -1,33 +1,18 @@
 import {
   estimateRequest,
   type EstimateError,
-  type QuestionResponse,
   type RevealResponse,
 } from '@thumbsy/contract';
 import { missFactor } from '@thumbsy/core';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Database } from './database';
 import { estimates, questions } from './schema';
 
-/** The question every Player sees until Daily Sets exist (ticket 04). */
-export async function readCurrentQuestion(
-  db: Database,
-): Promise<QuestionResponse | undefined> {
-  const [question] = await db
-    .select({
-      id: questions.id,
-      wording: questions.wording,
-      unit: questions.unit,
-    })
-    .from(questions)
-    .orderBy(asc(questions.id))
-    .limit(1);
-  return question;
-}
+type RefusalStatus = 400 | 404 | 409;
 
 export type EstimateOutcome =
   | { ok: true; reveal: RevealResponse }
-  | { ok: false; status: 400 | 404 | 409; error: EstimateError };
+  | { ok: false; status: RefusalStatus; error: EstimateError };
 
 /** Records a Player's one Estimate for a question and reveals the result. */
 export async function recordEstimate(
@@ -37,7 +22,10 @@ export async function recordEstimate(
 ): Promise<EstimateOutcome> {
   const request = estimateRequest.safeParse(body);
   if (!request.success) {
-    return refuse(400, 'invalid-estimate');
+    const playerIdIsWrong = request.error.issues.some(
+      (issue) => issue.path[0] === 'playerId',
+    );
+    return refuse(400, playerIdIsWrong ? 'invalid-player' : 'invalid-estimate');
   }
   const { playerId, estimate } = request.data;
 
@@ -73,7 +61,7 @@ export async function recordEstimate(
 }
 
 function refuse(
-  status: 400 | 404 | 409,
+  status: RefusalStatus,
   error: EstimateError['error'],
 ): EstimateOutcome {
   return { ok: false, status, error: { error } };

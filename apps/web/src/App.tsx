@@ -34,41 +34,53 @@ export function App() {
   );
 }
 
-const refusals: Record<
-  Extract<EstimateResult, { ok: false }>['error'],
-  string
-> = {
+type Refusal = Extract<EstimateResult, { ok: false }>['error'];
+
+const refusals: Record<Refusal, string> = {
   'already-estimated': 'You have already sent an Estimate for this question.',
   'invalid-estimate': 'An Estimate must be a whole number of at least 1.',
+  'invalid-player': 'This device could not be recognised. Reload the page.',
   'unknown-question': 'This question no longer exists.',
 };
 
+type Sending =
+  | { state: 'idle' }
+  | { state: 'sending' }
+  | { state: 'revealed'; reveal: RevealResponse }
+  | { state: 'refused'; refusal: Refusal }
+  | { state: 'failed' };
+
 function Question({ question }: { question: QuestionResponse }) {
   const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<EstimateResult | 'failed'>();
+  const [sending, setSending] = useState<Sending>({ state: 'idle' });
   const estimate = parseEstimate(text);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (estimate === undefined || sending) return;
-    setSending(true);
+    if (estimate === undefined || sending.state === 'sending') return;
+    setSending({ state: 'sending' });
     try {
-      setResult(await sendEstimate(question.id, playerId(), estimate));
+      const result = await sendEstimate(question.id, playerId(), estimate);
+      setSending(
+        result.ok
+          ? { state: 'revealed', reveal: result.reveal }
+          : { state: 'refused', refusal: result.error },
+      );
     } catch {
-      setResult('failed');
-    } finally {
-      setSending(false);
+      setSending({ state: 'failed' });
     }
   }
 
-  if (result !== undefined && result !== 'failed' && result.ok) {
-    return <Reveal question={question} reveal={result.reveal} />;
+  if (sending.state === 'revealed') {
+    return <Reveal question={question} reveal={sending.reveal} />;
   }
 
   return (
     <>
-      <p>Estimate the answer: type one whole number. You only get one try.</p>
+      <p>
+        How big is it? Type your Estimate as a whole number. You get one
+        Estimate per question.
+      </p>
       <p>{question.wording}</p>
       <form onSubmit={(event) => void submit(event)}>
         <label>
@@ -80,16 +92,17 @@ function Question({ question }: { question: QuestionResponse }) {
             onChange={(event) => setText(event.target.value)}
           />
         </label>{' '}
-        <button type="submit" disabled={estimate === undefined || sending}>
+        <button
+          type="submit"
+          disabled={estimate === undefined || sending.state === 'sending'}
+        >
           Send
         </button>
       </form>
-      {result === 'failed' && (
+      {sending.state === 'failed' && (
         <p>The server could not be reached. Try again.</p>
       )}
-      {result !== undefined && result !== 'failed' && !result.ok && (
-        <p>{refusals[result.error]}</p>
-      )}
+      {sending.state === 'refused' && <p>{refusals[sending.refusal]}</p>}
     </>
   );
 }

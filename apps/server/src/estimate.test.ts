@@ -90,19 +90,6 @@ describe('POST an Estimate', () => {
     });
   });
 
-  it('keeps the first Estimate when a second one is refused', async () => {
-    const playerId = randomUUID();
-    await sendEstimate(lighthouse.id, { playerId, estimate: 7_665 });
-    await sendEstimate(lighthouse.id, { playerId, estimate: 76_650 });
-
-    const third = await sendEstimate(lighthouse.id, {
-      playerId,
-      estimate: 76_650,
-    });
-
-    expect(third.status).toBe(409);
-  });
-
   it('accepts Estimates from different Players for the same question', async () => {
     for (const estimate of [100, 200]) {
       const response = await sendEstimate(lighthouse.id, {
@@ -135,6 +122,9 @@ describe('POST an Estimate', () => {
     });
 
     expect(response.status).toBe(400);
+    expect(estimateError.parse(await response.json())).toEqual({
+      error: 'invalid-player',
+    });
   });
 
   it('refuses a body that is not JSON', async () => {

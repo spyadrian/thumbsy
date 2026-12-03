@@ -5,7 +5,7 @@ import { positiveQuantity } from './question';
 export const estimateRoute = '/api/questions/:questionId/estimates';
 
 export function estimatePath(questionId: string): string {
-  return `/api/questions/${encodeURIComponent(questionId)}/estimates`;
+  return estimateRoute.replace(':questionId', encodeURIComponent(questionId));
 }
 
 export const estimateRequest = z.object({
@@ -27,7 +27,12 @@ export const revealResponse = z.object({
 export type RevealResponse = z.infer<typeof revealResponse>;
 
 export const estimateError = z.object({
-  error: z.enum(['invalid-estimate', 'unknown-question', 'already-estimated']),
+  error: z.enum([
+    'invalid-estimate',
+    'invalid-player',
+    'unknown-question',
+    'already-estimated',
+  ]),
 });
 
 export type EstimateError = z.infer<typeof estimateError>;

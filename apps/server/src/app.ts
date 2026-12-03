@@ -5,7 +5,8 @@ import {
 } from '@thumbsy/contract';
 import { Hono } from 'hono';
 import type { Database } from './database';
-import { readCurrentQuestion, recordEstimate } from './estimate';
+import { recordEstimate } from './estimate';
+import { readCurrentQuestion } from './question';
 import { readStatus } from './status';
 
 export interface AppDependencies {

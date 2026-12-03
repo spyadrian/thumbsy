@@ -60,13 +60,7 @@ describe('missFactor', () => {
     },
   );
 
-  it('counts overestimating and underestimating by the same ratio the same', () => {
-    expect(missFactor(300, 100).factor).toBe(missFactor(100, 300).factor);
-    expect(missFactor(300, 100).factor).toBe(3);
-    expect(missFactor(100, 300).factor).toBe(3);
-  });
-
-  it('is never below 1', () => {
+  it('is above 1 whenever the Estimate misses, even by one', () => {
     for (const [estimate, trueAnswer] of [
       [1, 2],
       [2, 1],

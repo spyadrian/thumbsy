@@ -10,7 +10,7 @@ const sampleQuestionsFolder = fileURLToPath(
   new URL('../../../samples/questions', import.meta.url),
 );
 
-export async function readSampleQuestions(): Promise<QuestionFile[]> {
+async function readSampleQuestions(): Promise<QuestionFile[]> {
   const names = (await readdir(sampleQuestionsFolder))
     .filter((name) => name.endsWith('.json'))
     .sort();
