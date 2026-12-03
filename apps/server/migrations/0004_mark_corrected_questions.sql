@@ -1,0 +1,1 @@
+ALTER TABLE `questions` ADD `corrected` boolean DEFAULT false NOT NULL;

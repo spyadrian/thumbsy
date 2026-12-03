@@ -24,12 +24,19 @@ interface RevealProps {
 
 /**
  * The full reveal of an answered question, in order: Miss Factor, True Answer
- * with its Sources, Distribution, Breakdown. Unstyled.
+ * with its Sources, Distribution, Breakdown, after a mention when the
+ * question was corrected. Unstyled.
  */
 export function Reveal({ date, question, reveal }: RevealProps) {
   return (
     <article>
       <p>{question.wording}</p>
+      {reveal.corrected && (
+        <p>
+          Corrected: this question was fixed after it was published, and your
+          result follows the fix.
+        </p>
+      )}
       <section>
         <h2>Miss Factor</h2>
         <p>

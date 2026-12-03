@@ -14,6 +14,11 @@ export const reveal = z.object({
   direction: z.enum(['too high', 'too low', 'exact']),
   sources: z.array(source).min(1),
   breakdown,
+  /**
+   * The True Answer, Sources or Breakdown changed after the question was
+   * first published; results follow the corrected values.
+   */
+  corrected: z.boolean(),
 });
 
 export type Reveal = z.infer<typeof reveal>;

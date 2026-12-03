@@ -48,6 +48,7 @@ export async function recordEstimate(
       trueAnswer: questions.trueAnswer,
       sources: questions.sources,
       breakdown: questions.breakdown,
+      corrected: questions.corrected,
     })
     .from(questions)
     .where(eq(questions.id, questionId));

@@ -4,7 +4,7 @@ import type { questions } from './schema';
 
 type RevealedColumns = Pick<
   typeof questions.$inferSelect,
-  'trueAnswer' | 'sources' | 'breakdown'
+  'trueAnswer' | 'sources' | 'breakdown' | 'corrected'
 >;
 
 /**
@@ -24,5 +24,6 @@ export function revealQuestion(
     direction: miss.direction,
     sources: question.sources,
     breakdown: question.breakdown,
+    corrected: question.corrected,
   };
 }

@@ -81,7 +81,11 @@ export function createApp({
 
   app.post(publishQuestionsPath, async (c) => {
     const body: unknown = await c.req.json().catch(() => undefined);
-    const outcome = await receivePublishedQuestions(db, body);
+    const outcome = await receivePublishedQuestions(
+      db,
+      distributionCache,
+      body,
+    );
     return outcome.ok
       ? c.json(outcome.published)
       : c.json(outcome.error, outcome.status);

@@ -36,6 +36,8 @@ export const questions = mysqlTable('questions', {
   }).notNull(),
   sources: jsonText<Source[]>('sources').notNull(),
   breakdown: jsonText<Breakdown>('breakdown').notNull(),
+  /** Its True Answer, Sources or Breakdown changed after it was first published. */
+  corrected: boolean('corrected').notNull().default(false),
 });
 
 /** The three questions of each calendar date, in the order they are played. */
