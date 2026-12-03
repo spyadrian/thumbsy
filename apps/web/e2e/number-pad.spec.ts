@@ -7,6 +7,12 @@ function estimate(page: Page) {
   return page.getByRole('status', { name: 'Your Estimate' });
 }
 
+/** Opens today's Daily Set and waits for its first question to load. */
+async function openFirstQuestion(page: Page) {
+  await page.goto('/');
+  await expect(estimate(page)).toContainText(unit);
+}
+
 function key(page: Page, name: string) {
   return page.getByRole('button', { name, exact: true });
 }
@@ -14,8 +20,7 @@ function key(page: Page, name: string) {
 test('a Player types an Estimate with the mouse, grouped as they type', async ({
   page,
 }) => {
-  await page.goto('/');
-  await expect(estimate(page)).toContainText(unit);
+  await openFirstQuestion(page);
 
   for (const digit of '32000000000') await key(page, digit).click();
   await expect(estimate(page)).toHaveText(`32,000,000,000 ${unit}`);
@@ -32,7 +37,7 @@ test('a Player types an Estimate with the mouse, grouped as they type', async ({
 test('zero, a leading zero and an empty Estimate cannot be sent', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openFirstQuestion(page);
   const send = key(page, 'Send');
 
   await expect(send).toBeDisabled();
@@ -51,7 +56,7 @@ test('zero, a leading zero and an empty Estimate cannot be sent', async ({
 });
 
 test('the Estimate stops growing at 15 digits', async ({ page }) => {
-  await page.goto('/');
+  await openFirstQuestion(page);
   for (let i = 0; i < 16; i++) await key(page, '9').click();
   await expect(estimate(page)).toHaveText(`999,999,999,999,999 ${unit}`);
 });
@@ -59,7 +64,7 @@ test('the Estimate stops growing at 15 digits', async ({ page }) => {
 test('a Player types and sends an Estimate with a physical keyboard', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openFirstQuestion(page);
 
   await page.keyboard.type('1533000');
   await page.keyboard.press('Backspace');
@@ -74,7 +79,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true });
 
   test('a Player taps an Estimate and sends it', async ({ page }) => {
-    await page.goto('/');
+    await openFirstQuestion(page);
 
     for (const digit of '153300') await key(page, digit).tap();
     await expect(estimate(page)).toHaveText(`153,300 ${unit}`);
