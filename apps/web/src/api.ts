@@ -16,6 +16,35 @@ import {
   type RevealResponse,
 } from '@thumbsy/contract';
 
+/** Either the answer of a request or the code of a refusal the contract declares. */
+type Answer<Value, Code extends string> =
+  { ok: true; value: Value } | { ok: false; error: Code };
+
+interface Schema<Value> {
+  parse(body: unknown): Value;
+  safeParse(body: unknown): { success: true; data: Value } | { success: false };
+}
+
+/**
+ * Reads a response against the contract: its answer when successful, its
+ * refusal code when the contract declares it, and throws otherwise.
+ */
+async function readResponse<Value, Code extends string>(
+  response: Response,
+  answer: Schema<Value>,
+  refusal: Schema<{ error: Code }>,
+): Promise<Answer<Value, Code>> {
+  const body: unknown = await response.json();
+  if (response.ok) {
+    return { ok: true, value: answer.parse(body) };
+  }
+  const refused = refusal.safeParse(body);
+  if (refused.success) {
+    return { ok: false, error: refused.data.error };
+  }
+  throw new Error(`The server answered ${response.status}`);
+}
+
 export type DailySetResult =
   | { ok: true; dailySet: DailySetResponse }
   | { ok: false; error: DailySetError['error'] };
@@ -27,15 +56,8 @@ export async function fetchDailySet(
   signal: AbortSignal,
 ): Promise<DailySetResult> {
   const response = await fetch(dailySetPath(date, playerId), { signal });
-  const body: unknown = await response.json();
-  if (response.ok) {
-    return { ok: true, dailySet: dailySetResponse.parse(body) };
-  }
-  const refusal = dailySetError.safeParse(body);
-  if (refusal.success) {
-    return { ok: false, error: refusal.data.error };
-  }
-  throw new Error(`The server answered ${response.status}`);
+  const answer = await readResponse(response, dailySetResponse, dailySetError);
+  return answer.ok ? { ok: true, dailySet: answer.value } : answer;
 }
 
 export type EstimateResult =
@@ -53,15 +75,8 @@ export async function sendEstimate(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerId, date, estimate }),
   });
-  const body: unknown = await response.json();
-  if (response.ok) {
-    return { ok: true, reveal: revealResponse.parse(body) };
-  }
-  const refusal = estimateError.safeParse(body);
-  if (refusal.success) {
-    return { ok: false, error: refusal.data.error };
-  }
-  throw new Error(`The server answered ${response.status}`);
+  const answer = await readResponse(response, revealResponse, estimateError);
+  return answer.ok ? { ok: true, reveal: answer.value } : answer;
 }
 
 export type DistributionResult =
@@ -78,13 +93,10 @@ export async function fetchDistribution(
   const response = await fetch(distributionPath(date, questionId, playerId), {
     signal,
   });
-  const body: unknown = await response.json();
-  if (response.ok) {
-    return { ok: true, distribution: distributionResponse.parse(body) };
-  }
-  const refusal = distributionError.safeParse(body);
-  if (refusal.success) {
-    return { ok: false, error: refusal.data.error };
-  }
-  throw new Error(`The server answered ${response.status}`);
+  const answer = await readResponse(
+    response,
+    distributionResponse,
+    distributionError,
+  );
+  return answer.ok ? { ok: true, distribution: answer.value } : answer;
 }
