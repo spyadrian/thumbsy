@@ -19,11 +19,11 @@ afterAll(close);
 
 // Dates of this file only, so that no other test adds Estimates to them.
 const dates = {
-  belowThreshold: '2026-09-01',
-  drawn: '2026-09-02',
-  rerun: '2026-09-03',
-  cached: '2026-09-04',
-  corrected: '2026-09-05',
+  belowThreshold: '2026-10-11',
+  drawn: '2026-10-12',
+  rerun: '2026-10-13',
+  cached: '2026-10-14',
+  corrected: '2026-10-15',
 };
 
 beforeAll(async () => {

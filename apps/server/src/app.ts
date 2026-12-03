@@ -1,10 +1,13 @@
 import {
+  audienceFiguresPath,
   dailySetRoute,
   distributionRoute,
   estimateRoute,
   statusPath,
 } from '@thumbsy/contract';
 import { Hono } from 'hono';
+import { adminAuth } from './adminAuth';
+import { readAudienceFigures } from './audienceFigures';
 import { readDailySet } from './dailySet';
 import type { Database } from './database';
 import { readDistribution } from './distribution';
@@ -21,14 +24,18 @@ export interface AppDependencies {
   now?: () => Date;
   /** Tests inject one to drop it or to age it with `now`. */
   distributionCache?: DistributionCache;
+  /** Guards the maintainer operations under /api/admin; without one they refuse every request. */
+  adminSecret?: string;
 }
 
 export function createApp({
   db,
   now = () => new Date(),
   distributionCache = createDistributionCache(),
+  adminSecret,
 }: AppDependencies): Hono {
   const app = new Hono();
+  app.use('/api/admin/*', adminAuth(adminSecret));
   app.get(statusPath, async (c) => c.json(await readStatus(db)));
 
   app.get(dailySetRoute, async (c) => {
@@ -69,6 +76,10 @@ export function createApp({
       ? c.json(outcome.distribution)
       : c.json(outcome.error, outcome.status);
   });
+
+  app.get(audienceFiguresPath, async (c) =>
+    c.json(await readAudienceFigures(db)),
+  );
 
   return app;
 }
