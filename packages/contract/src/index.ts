@@ -12,6 +12,16 @@ export {
   type DailySetResponse,
 } from './dailySet';
 export {
+  distributionError,
+  distributionPath,
+  distributionQuery,
+  distributionResponse,
+  distributionRoute,
+  type DistributionError,
+  type DistributionQuery,
+  type DistributionResponse,
+} from './distribution';
+export {
   estimateError,
   estimatePath,
   estimateRequest,

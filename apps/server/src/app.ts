@@ -1,7 +1,17 @@
-import { dailySetRoute, estimateRoute, statusPath } from '@thumbsy/contract';
+import {
+  dailySetRoute,
+  distributionRoute,
+  estimateRoute,
+  statusPath,
+} from '@thumbsy/contract';
 import { Hono } from 'hono';
 import { readDailySet } from './dailySet';
 import type { Database } from './database';
+import { readDistribution } from './distribution';
+import {
+  createDistributionCache,
+  type DistributionCache,
+} from './distributionCache';
 import { recordEstimate } from './estimate';
 import { readStatus } from './status';
 
@@ -9,11 +19,14 @@ export interface AppDependencies {
   db: Database;
   /** The current instant; tests inject one to check the date rule. */
   now?: () => Date;
+  /** Tests inject one to drop it or to age it with `now`. */
+  distributionCache?: DistributionCache;
 }
 
 export function createApp({
   db,
   now = () => new Date(),
+  distributionCache = createDistributionCache(),
 }: AppDependencies): Hono {
   const app = new Hono();
   app.get(statusPath, async (c) => c.json(await readStatus(db)));
@@ -40,6 +53,20 @@ export function createApp({
     );
     return outcome.ok
       ? c.json(outcome.reveal, 201)
+      : c.json(outcome.error, outcome.status);
+  });
+
+  app.get(distributionRoute, async (c) => {
+    const outcome = await readDistribution(
+      db,
+      distributionCache,
+      now(),
+      c.req.param('date'),
+      c.req.param('questionId'),
+      c.req.query(),
+    );
+    return outcome.ok
+      ? c.json(outcome.distribution)
       : c.json(outcome.error, outcome.status);
   });
 
