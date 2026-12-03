@@ -1,14 +1,24 @@
-import type { Breakdown, Reveal as RevealShape } from '@thumbsy/contract';
+import type {
+  Breakdown,
+  DistributionResponse,
+  Reveal as RevealShape,
+} from '@thumbsy/contract';
 import {
   combineFactors,
+  distributionBands,
   formatFactorValue,
   formatMissFactor,
   groupThousands,
 } from '@thumbsy/core';
+import { useEffect, useState } from 'react';
+import { fetchDistribution } from './api';
+import { playerId } from './playerId';
 
 interface RevealProps {
+  /** The date of the Daily Set the question was played in. */
+  date: string;
   /** The question as the Player saw it before answering. */
-  question: { wording: string; unit: string };
+  question: { id: string; wording: string; unit: string };
   reveal: RevealShape;
 }
 
@@ -16,7 +26,7 @@ interface RevealProps {
  * The full reveal of an answered question, in order: Miss Factor, True Answer
  * with its Sources, Distribution, Breakdown. Unstyled.
  */
-export function Reveal({ question, reveal }: RevealProps) {
+export function Reveal({ date, question, reveal }: RevealProps) {
   return (
     <article>
       <p>{question.wording}</p>
@@ -45,17 +55,93 @@ export function Reveal({ question, reveal }: RevealProps) {
           ))}
         </ul>
       </section>
-      <section>
-        <h2>Distribution</h2>
-        {/* Ticket 08 draws the Distribution here. */}
-        <p>Where you sit among other Players will appear here.</p>
-      </section>
+      <DistributionSection date={date} questionId={question.id} />
       <BreakdownSection
         breakdown={reveal.breakdown}
         trueAnswer={reveal.trueAnswer}
         unit={question.unit}
       />
     </article>
+  );
+}
+
+type Loading =
+  | { state: 'loading' }
+  | { state: 'loaded'; distribution: DistributionResponse }
+  | { state: 'failed' };
+
+/**
+ * Where the Player's Estimate sits among everyone's for this question today,
+ * fetched each time the reveal is shown so that a later visit sees fresher
+ * data.
+ */
+function DistributionSection({
+  date,
+  questionId,
+}: {
+  date: string;
+  questionId: string;
+}) {
+  const [loading, setLoading] = useState<Loading>({ state: 'loading' });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchDistribution(date, questionId, playerId(), controller.signal).then(
+      (result) =>
+        setLoading(
+          result.ok
+            ? { state: 'loaded', distribution: result.distribution }
+            : { state: 'failed' },
+        ),
+      () => {
+        if (!controller.signal.aborted) setLoading({ state: 'failed' });
+      },
+    );
+    return () => controller.abort();
+  }, [date, questionId]);
+
+  return (
+    <section>
+      <h2>Distribution</h2>
+      {loading.state === 'loading' && <p>Loading the Distribution…</p>}
+      {loading.state === 'failed' && (
+        <p>The Distribution could not be loaded.</p>
+      )}
+      {loading.state === 'loaded' && (
+        <DistributionChart distribution={loading.distribution} />
+      )}
+    </section>
+  );
+}
+
+function DistributionChart({
+  distribution,
+}: {
+  distribution: DistributionResponse;
+}) {
+  if (distribution.state === 'too-few') {
+    return <p>You're among the first today.</p>;
+  }
+  const tallest = Math.max(1, ...distribution.counts);
+  return (
+    <>
+      <p>Closer than {distribution.closerThanPercent}% of players</p>
+      <ol aria-label="Estimates by Miss Factor, from too low to too high">
+        {distributionBands.map((band, index) => {
+          const count = distribution.counts[index] ?? 0;
+          const yours = index === distribution.playerBand;
+          return (
+            <li key={band.label} aria-current={yours ? 'true' : undefined}>
+              {yours ? <strong>{band.label} (you)</strong> : band.label}{' '}
+              <meter min={0} max={tallest} value={count} /> {count}
+            </li>
+          );
+        })}
+      </ol>
+      <p>
+        {groupThousands(distribution.estimateCount)} Estimates so far today.
+      </p>
+    </>
   );
 }
 

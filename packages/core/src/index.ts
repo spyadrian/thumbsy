@@ -1,4 +1,14 @@
 export { combineFactors, type CombinableFactor } from './combineFactors';
+export {
+  distributionBandOf,
+  distributionBands,
+  distributionThreshold,
+  placeInDistribution,
+  tallyDistribution,
+  type DistributionBand,
+  type DistributionPlace,
+  type DistributionTally,
+} from './distribution';
 export { dailyScore } from './dailyScore';
 export { formatFactorValue, formatMissFactor } from './displayRounding';
 export { groupThousands } from './groupThousands';

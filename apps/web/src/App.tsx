@@ -138,7 +138,11 @@ function Completed({ dailySet }: { dailySet: DailySetResponse }) {
           (question) =>
             question.reveal && (
               <li key={question.id}>
-                <Reveal question={question} reveal={question.reveal} />
+                <Reveal
+                  date={dailySet.date}
+                  question={question}
+                  reveal={question.reveal}
+                />
               </li>
             ),
         )}
@@ -198,7 +202,7 @@ function Question({
   }
 
   if (sending.state === 'revealed') {
-    return <Reveal question={question} reveal={sending.reveal} />;
+    return <Reveal date={date} question={question} reveal={sending.reveal} />;
   }
 
   return (
