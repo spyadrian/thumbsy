@@ -1,6 +1,35 @@
 {
   "id": "marrowdale-buttons",
   "wording": "How many buttons does the Marrowdale uniform factory sew in a week?",
+  "frame": { "place": "The Marrowdale uniform factory", "period": "A week" },
   "unit": "buttons",
-  "trueAnswer": 1260000
+  "trueAnswer": 1260000,
+  "sources": [
+    {
+      "title": "Marrowdale Uniform Works, Annual report 2025 (fictional)",
+      "url": "https://example.org/marrowdale-uniform-works/annual-report-2025"
+    }
+  ],
+  "breakdown": {
+    "factors": [
+      {
+        "label": "Uniforms sewn in a working day",
+        "value": 30000,
+        "unit": "uniforms",
+        "operation": "multiply"
+      },
+      {
+        "label": "Buttons on a uniform",
+        "value": 7,
+        "unit": "buttons",
+        "operation": "multiply"
+      },
+      {
+        "label": "Working days in a week",
+        "value": 6,
+        "unit": "days",
+        "operation": "multiply"
+      }
+    ]
+  }
 }

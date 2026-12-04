@@ -1,0 +1,13 @@
+{
+  "name": "@thumbsy/questions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@thumbsy/contract": "*",
+    "tsx": "^4.23.15"
+  }
+}

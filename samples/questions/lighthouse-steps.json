@@ -1,6 +1,35 @@
 {
   "id": "lighthouse-steps",
   "wording": "How many steps does a keeper climb in a year to light the Pellmore lighthouse every evening?",
+  "frame": { "place": "The Pellmore lighthouse", "period": "A year" },
   "unit": "steps",
-  "trueAnswer": 76650
+  "trueAnswer": 76650,
+  "sources": [
+    {
+      "title": "Pellmore Lighthouse Trust, Keeper's handbook (fictional)",
+      "url": "https://example.org/pellmore-lighthouse/keepers-handbook"
+    }
+  ],
+  "breakdown": {
+    "factors": [
+      {
+        "label": "Steps from the door to the lamp room",
+        "value": 105,
+        "unit": "steps",
+        "operation": "multiply"
+      },
+      {
+        "label": "Climbs each evening, to light the lamp and to trim it at midnight",
+        "value": 2,
+        "unit": "climbs",
+        "operation": "multiply"
+      },
+      {
+        "label": "Evenings in a year",
+        "value": 365,
+        "unit": "evenings",
+        "operation": "multiply"
+      }
+    ]
+  }
 }

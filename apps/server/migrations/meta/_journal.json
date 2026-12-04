@@ -8,6 +8,34 @@
       "when": 1796335600792,
       "tag": "0000_create_questions_and_estimates",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796337956809,
+      "tag": "0001_add_sources_and_breakdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796338305219,
+      "tag": "0002_daily_sets",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796338577919,
+      "tag": "0003_add_question_frame",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796339095248,
+      "tag": "0004_mark_corrected_questions",
+      "breakpoints": true
     }
   ]
 }
