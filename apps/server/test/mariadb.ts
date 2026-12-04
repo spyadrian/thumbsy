@@ -1,4 +1,8 @@
-import { MariaDbContainer } from '@testcontainers/mariadb';
+import {
+  MariaDbContainer,
+  type StartedMariaDbContainer,
+} from '@testcontainers/mariadb';
+import { sql } from 'drizzle-orm';
 import type { TestProject } from 'vitest/node';
 import { connectDatabase } from '../src/database';
 import { migrateDatabase } from '../src/migrate';
@@ -11,6 +15,8 @@ import { loadSampleQuestions } from '../src/sampleQuestions';
 declare module 'vitest' {
   export interface ProvidedContext {
     databaseUrl: string;
+    /** A database of its own, migrated and empty, for tests that need to know every question and Daily Set. */
+    isolatedDatabaseUrl: string;
   }
 }
 
@@ -37,7 +43,36 @@ export default async function setup(project: TestProject) {
     await close();
   }
   project.provide('databaseUrl', databaseUrl);
+  project.provide(
+    'isolatedDatabaseUrl',
+    await createIsolatedDatabase(container, 'isolated'),
+  );
   return async () => {
     await container.stop();
   };
+}
+
+/** Creates a second database in the container, migrated, that the test user owns. */
+async function createIsolatedDatabase(
+  container: StartedMariaDbContainer,
+  name: string,
+): Promise<string> {
+  const root = connectDatabase(container.getConnectionUri(true));
+  try {
+    await root.db.execute(sql.raw(`CREATE DATABASE \`${name}\``));
+    await root.db.execute(
+      sql.raw(`GRANT ALL ON \`${name}\`.* TO '${container.getUsername()}'@'%'`),
+    );
+  } finally {
+    await root.close();
+  }
+  const url = new URL(container.getConnectionUri());
+  url.pathname = `/${name}`;
+  const { db, close } = connectDatabase(url.toString());
+  try {
+    await migrateDatabase(db);
+  } finally {
+    await close();
+  }
+  return url.toString();
 }

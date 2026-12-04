@@ -30,7 +30,7 @@ On start-up the server applies the database migrations and, outside production, 
 | `npm run format:check` | Checks the formatting without writing                                                 |
 | `npm test`             | Runs the core unit tests and the server tests against a throwaway MariaDB container   |
 | `npm run test:e2e`     | Runs the browser journeys against the real server and the local MariaDB               |
-| `npm run questions`    | Checks or publishes a folder of question files, see below                             |
+| `npm run questions`    | Checks or publishes question files and manages the schedule, see below                |
 
 After changing the database schema in `apps/server/src/schema.ts`, generate the SQL migration with `npm run db:generate -w @thumbsy/server` and commit the files it writes to `apps/server/migrations/`.
 
@@ -64,18 +64,36 @@ Publish a folder to a server: the command checks every file, sends the valid one
 ADMIN_SECRET=... npm run questions -- publish path/to/questions --server http://localhost:3000
 ```
 
+After publishing, the command asks the server to draw Daily Sets: every date not scheduled yet, from the oldest date still today somewhere on Earth onwards, gets three questions no Daily Set uses yet, at random, as far ahead as they last. A scheduled Daily Set never changes by itself, and a question is drawn only once. The server also draws when it starts.
+
+## Schedule of Daily Sets
+
+List the upcoming Daily Sets, how many days they last after the dates already begun somewhere, and how many questions are left unused:
+
+```sh
+ADMIN_SECRET=... npm run questions -- schedule --server http://localhost:3000
+```
+
+Swap the question at a position (1 to 3) of a Daily Set whose date has not begun anywhere yet, for an unused question named with `--question`, or one drawn at random without it. The question swapped out is unused again, so a later draw can pick it: correct its file if it was wrong.
+
+```sh
+ADMIN_SECRET=... npm run questions -- swap 2027-01-15 2 --question some-question-id --server http://localhost:3000
+```
+
+Locally, `npm run dev` keeps scheduling the same three sample questions on every date, so that development and the browser journeys always play the same Daily Set; the draw only uses the questions those leave unused.
+
 The server only accepts maintainer requests with the secret it was started with, from its `ADMIN_SECRET` environment variable: start it locally with `ADMIN_SECRET=... npm run dev`. Without the variable, the maintainer routes refuse every request. Never commit the secret.
 
 ## Layout
 
-| Workspace           | Role                                                                         |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `apps/web`          | Web client: React and TypeScript, built to static files                      |
-| `apps/server`       | Server: Hono over HTTP, Drizzle on MariaDB                                   |
-| `packages/core`     | Pure logic shared by client and server                                       |
-| `packages/contract` | Shapes of requests and responses, as Zod schemas shared by client and server |
-| `tools/questions`   | The command that checks and publishes question files                         |
-| `samples/questions` | Fictional sample questions, one JSON file each, for development and tests    |
+| Workspace           | Role                                                                          |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `apps/web`          | Web client: React and TypeScript, built to static files                       |
+| `apps/server`       | Server: Hono over HTTP, Drizzle on MariaDB                                    |
+| `packages/core`     | Pure logic shared by client and server                                        |
+| `packages/contract` | Shapes of requests and responses, as Zod schemas shared by client and server  |
+| `tools/questions`   | The command that checks and publishes question files and manages the schedule |
+| `samples/questions` | Fictional sample questions, one JSON file each, for development and tests     |
 
 ## Tests
 

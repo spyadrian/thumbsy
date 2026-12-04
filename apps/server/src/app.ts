@@ -4,7 +4,9 @@ import {
   distributionRoute,
   estimateRoute,
   publishQuestionsPath,
+  schedulePath,
   statusPath,
+  swapRoute,
 } from '@thumbsy/contract';
 import { Hono } from 'hono';
 import { adminAuth } from './adminAuth';
@@ -18,6 +20,7 @@ import {
 } from './distributionCache';
 import { recordEstimate } from './estimate';
 import { receivePublishedQuestions } from './publishQuestions';
+import { drawDailySets, readSchedule, swapQuestion } from './schedule';
 import { readStatus } from './status';
 
 export interface AppDependencies {
@@ -88,6 +91,20 @@ export function createApp({
     );
     return outcome.ok
       ? c.json(outcome.published)
+      : c.json(outcome.error, outcome.status);
+  });
+
+  app.get(schedulePath, async (c) => c.json(await readSchedule(db, now())));
+
+  app.post(schedulePath, async (c) =>
+    c.json({ drawn: await drawDailySets(db, now()) }),
+  );
+
+  app.post(swapRoute, async (c) => {
+    const body: unknown = await c.req.json().catch(() => undefined);
+    const outcome = await swapQuestion(db, now(), c.req.param('date'), body);
+    return outcome.ok
+      ? c.json(outcome.dailySet)
       : c.json(outcome.error, outcome.status);
   });
 

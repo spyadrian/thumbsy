@@ -5,6 +5,7 @@ import { connectDatabase } from './database';
 import { migrateDatabase } from './migrate';
 import { datesAround, scheduleSampleDailySets } from './sampleDailySets';
 import { loadSampleQuestions } from './sampleQuestions';
+import { drawDailySets } from './schedule';
 import { readStatus } from './status';
 
 const port = Number(process.env.PORT ?? 3000);
@@ -28,6 +29,9 @@ if (process.env.NODE_ENV !== 'production') {
   await scheduleSampleDailySets(db, datesAround(new Date(), 7, 60));
   console.log('Loaded the sample questions and scheduled sample Daily Sets');
 }
+// Publishing asks for a draw too; this one covers a publish whose draw failed.
+const drawn = await drawDailySets(db, new Date());
+console.log(`Drew ${drawn.length} Daily Sets from the unused questions`);
 
 // Never committed: the maintainer sets it in the hosting environment.
 const adminSecret = process.env.ADMIN_SECRET;

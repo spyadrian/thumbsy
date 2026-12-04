@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTodaySomewhere } from './index';
+import { datesTodaySomewhere, isTodaySomewhere } from './index';
 
 // The earliest time zone is UTC+14 (Line Islands), the latest UTC−12 (Baker Island).
 describe('isTodaySomewhere', () => {
@@ -60,4 +60,31 @@ describe('isTodaySomewhere', () => {
       );
     },
   );
+});
+
+describe('datesTodaySomewhere', () => {
+  it('spans two dates just after midnight UTC+14 reaches a new one', () => {
+    expect(datesTodaySomewhere(new Date('2026-06-14T10:00:00.000Z'))).toEqual({
+      oldest: '2026-06-13',
+      newest: '2026-06-15',
+    });
+  });
+
+  it('is the dates still open in UTC−12 and already open in UTC+14', () => {
+    expect(datesTodaySomewhere(new Date('2026-06-15T12:00:00.000Z'))).toEqual({
+      oldest: '2026-06-15',
+      newest: '2026-06-16',
+    });
+    expect(datesTodaySomewhere(new Date('2026-06-16T11:59:59.999Z'))).toEqual({
+      oldest: '2026-06-15',
+      newest: '2026-06-17',
+    });
+  });
+
+  it('crosses the end of a year', () => {
+    expect(datesTodaySomewhere(new Date('2026-12-31T10:00:00.000Z'))).toEqual({
+      oldest: '2026-12-30',
+      newest: '2027-01-01',
+    });
+  });
 });

@@ -14,10 +14,23 @@ const calendarDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
  */
 export function isTodaySomewhere(date: string, now: Date): boolean {
   if (!isCalendarDate(date)) return false;
-  return (
-    utcDate(now.getTime() + latestOffset) <= date &&
-    date <= utcDate(now.getTime() + earliestOffset)
-  );
+  const { oldest, newest } = datesTodaySomewhere(now);
+  return oldest <= date && date <= newest;
+}
+
+/**
+ * The calendar dates that are today somewhere on Earth at this instant, from
+ * the one the latest time zone is still on to the one the earliest time zone
+ * has reached. Every date between them is today somewhere too.
+ */
+export function datesTodaySomewhere(now: Date): {
+  oldest: string;
+  newest: string;
+} {
+  return {
+    oldest: utcDate(now.getTime() + latestOffset),
+    newest: utcDate(now.getTime() + earliestOffset),
+  };
 }
 
 /** Whether the text is a real calendar date written YYYY-MM-DD. */
