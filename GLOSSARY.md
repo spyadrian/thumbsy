@@ -7,7 +7,7 @@ Thumbsy is a daily quiz of educational questions that reward reasoning over memo
 ### Questions
 
 **Estimation Question**:
-A question whose answer is a single positive quantity that the player can reason towards by multiplying a few easy-to-guess factors.
+A question whose answer is a single positive quantity that the Player can reason towards, either as one easy-to-guess quantity or by combining a few of them.
 _Avoid_: Fermi question, trivia question, quiz item
 
 **True Answer**:
@@ -23,7 +23,7 @@ The unit, place and period that make an Estimation Question unambiguous, such as
 _Avoid_: Scope, context
 
 **Breakdown**:
-One possible decomposition of the True Answer into Factors, shown after the player has answered to teach the method.
+One possible way to reach the True Answer from one or a few Factors, shown after the Player has answered to teach the method.
 _Avoid_: Explanation, solution, walkthrough
 
 **Factor**:
