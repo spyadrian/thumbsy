@@ -45,7 +45,7 @@ export const scheduleResponse = z.object({
    * not started anywhere on Earth and stopping at the first date without
    * one: how many days the schedule lasts.
    */
-  daysScheduled: count,
+  daysAhead: count,
   /** Published questions no Daily Set uses yet. */
   unusedQuestions: count,
 });

@@ -68,7 +68,7 @@ After publishing, the command asks the server to draw Daily Sets: every date not
 
 ## Schedule of Daily Sets
 
-List the upcoming Daily Sets, how many days they last after the dates already started somewhere, and how many questions are left unused:
+List the upcoming Daily Sets, the Days Ahead (how many dates after those already started somewhere have one) and the Stock of Unused Questions:
 
 ```sh
 ADMIN_SECRET=... npm run questions -- schedule --server http://localhost:3000

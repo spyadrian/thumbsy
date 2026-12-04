@@ -56,17 +56,17 @@ export async function readSchedule(
   const { oldest, newest } = datesTodaySomewhere(now);
   const dates = await scheduledDatesFrom(db, oldest);
   const scheduled = new Set(dates);
-  let daysScheduled = 0;
+  let daysAhead = 0;
   for (
     let date = dayAfter(newest);
     scheduled.has(date);
     date = dayAfter(date)
   ) {
-    daysScheduled += 1;
+    daysAhead += 1;
   }
   return {
     dailySets: await readScheduledDailySets(db, newest, dates),
-    daysScheduled,
+    daysAhead,
     unusedQuestions: (await unusedQuestionIds(db)).length,
   };
 }

@@ -27,7 +27,7 @@ const usage = `Usage:
 check     checks every question file of the folder against the blocking criteria
 publish   checks, stores the valid questions on the server, then draws Daily
           Sets from the unused ones for the dates not scheduled yet
-schedule  lists the upcoming Daily Sets and how many days the stock lasts
+schedule  lists the upcoming Daily Sets, the Days Ahead and the Stock
 swap      replaces the question at a position (1 to 3) of a future Daily Set
           with the unused question named, or one drawn at random
 
@@ -110,7 +110,7 @@ async function listSchedule(admin: AdminServer): Promise<number> {
   const schedule = scheduleResponse.parse(response.body);
   for (const dailySet of schedule.dailySets) reportDailySet(dailySet);
   console.log(
-    `${schedule.daysScheduled} days scheduled ahead, ${schedule.unusedQuestions} unused questions`,
+    `${schedule.daysAhead} Days Ahead, ${schedule.unusedQuestions} unused questions`,
   );
   return 0;
 }

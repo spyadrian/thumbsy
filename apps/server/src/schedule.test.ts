@@ -166,7 +166,7 @@ describe('a drawn Daily Set', () => {
 });
 
 describe(`GET ${schedulePath}`, () => {
-  it('lists the Daily Sets from the oldest date still today somewhere, which of them have started, and how many days the stock lasts', async () => {
+  it('lists the Daily Sets from the oldest date still today somewhere, which of them have started, and the Days Ahead', async () => {
     await serverAt('2030-03-10T12:00:00.000Z').publish(14);
     await serverAt('2030-03-10T12:00:00.000Z').draw();
 
@@ -183,17 +183,17 @@ describe(`GET ${schedulePath}`, () => {
     expect(schedule.dailySets[0]?.questions[0]?.wording).toMatch(
       /^How many kettles boil in q\d+/,
     );
-    expect(schedule.daysScheduled).toBe(1);
+    expect(schedule.daysAhead).toBe(1);
     expect(schedule.unusedQuestions).toBe(2);
   });
 
-  it('counts no day of stock when nothing is scheduled after the dates already begun', async () => {
+  it('counts no Days Ahead when nothing is scheduled after the dates already started', async () => {
     const server = serverAt('2030-03-10T12:00:00.000Z');
     await server.publish(5);
     await server.draw();
 
     expect(await server.schedule()).toMatchObject({
-      daysScheduled: 0,
+      daysAhead: 0,
       unusedQuestions: 2,
     });
   });
