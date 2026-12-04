@@ -59,3 +59,33 @@ _Avoid_: Run, chain
 **Distribution**:
 The bar chart showing where a Player's Estimate sits among all other Players' Estimates for the same question.
 _Avoid_: Leaderboard, ranking, histogram
+
+### Schedule
+
+**Schedule**:
+The Daily Sets assigned to calendar dates, each frozen once assigned.
+_Avoid_: Calendar, planning, programme
+
+**Unused Question**:
+A published Estimation Question that no Daily Set has used yet.
+_Avoid_: New question, fresh question
+
+**Stock**:
+All the Unused Questions, from which future Daily Sets are drawn.
+_Avoid_: Pool, backlog, reserve
+
+**Draw**:
+The random choice of three Unused Questions to make the Daily Set of a date that has none.
+_Avoid_: Generation, pick, shuffle
+
+**Days Ahead**:
+The number of consecutive dates with a Daily Set after the last date that has begun somewhere on Earth: how long the Schedule lasts without new questions.
+_Avoid_: Days of stock, runway
+
+**Swap**:
+Replacing one question of a Daily Set whose date has not begun anywhere on Earth with an Unused Question.
+_Avoid_: Edit, replace
+
+**Rerun**:
+A past Daily Set served again whole on a date that has no Daily Set of its own, shown to Players as "from the archive".
+_Avoid_: Archive, repeat, replay

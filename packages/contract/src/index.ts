@@ -70,4 +70,21 @@ export {
   type Source,
 } from './question';
 export { reveal, type Reveal } from './reveal';
+export {
+  drawResponse,
+  scheduledDailySet,
+  scheduledQuestion,
+  schedulePath,
+  scheduleResponse,
+  swapError,
+  swapPath,
+  swapRequest,
+  swapRoute,
+  type DrawResponse,
+  type ScheduledDailySet,
+  type ScheduledQuestion,
+  type ScheduleResponse,
+  type SwapError,
+  type SwapRequest,
+} from './schedule';
 export { statusPath, statusResponse, type StatusResponse } from './status';
