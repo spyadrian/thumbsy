@@ -23,11 +23,11 @@ export const factor = z.object({
 
 export type Factor = z.infer<typeof factor>;
 
-/** One decomposition of the True Answer into 2 to 5 Factors, combined in order. */
+/** One decomposition of the True Answer into 1 to 5 Factors, combined in order. */
 export const breakdown = z.object({
   factors: z
     .array(factor)
-    .min(2)
+    .min(1)
     .max(5)
     .refine((factors) => factors[0]?.operation === 'multiply', {
       message: 'the first Factor starts the calculation: multiply',
@@ -62,7 +62,7 @@ export const breakdownTolerance = 1.5;
 /**
  * One Estimation Question, as the maintainer writes it in a file and
  * publishes it. The schema checks every blocking criterion: a Frame, a True
- * Answer from at least one Source, and a Breakdown of 2 to 5 Factors that
+ * Answer from at least one Source, and a Breakdown of 1 to 5 Factors that
  * reaches the True Answer.
  */
 export const questionFile = z
