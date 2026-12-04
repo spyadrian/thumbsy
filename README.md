@@ -48,7 +48,7 @@ Each Estimation Question is one JSON file named after its `id`, such as `samples
 | `unit`       | The unit of the answer, metric or an informal unit naming a precise object                        |
 | `trueAnswer` | An integer of at least 1                                                                          |
 | `sources`    | At least one `{ title, url }` the True Answer comes from                                          |
-| `breakdown`  | 2 to 5 `factors` (`label`, `value`, `unit`, `operation`), and the `dimension` of an informal unit |
+| `breakdown`  | 1 to 5 `factors` (`label`, `value`, `unit`, `operation`), and the `dimension` of an informal unit |
 
 A file breaking a blocking criterion is rejected, with its name and the reason. Besides the shape above, the Factors combined in order must land within 1.5 times of the True Answer.
 

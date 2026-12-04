@@ -72,6 +72,30 @@ describe('checkQuestionFolder', () => {
     ]);
   });
 
+  it('accepts a Breakdown of a single Factor', async () => {
+    const question = {
+      ...validQuestion('ashgrove-kettles'),
+      breakdown: {
+        factors: [
+          {
+            label: 'Kettles boiled each day',
+            value: 6000,
+            unit: 'kettles',
+            operation: 'multiply',
+          },
+        ],
+      },
+    };
+    await writeQuestion('ashgrove-kettles.json', question);
+
+    const check = await checkQuestionFolder(folder);
+
+    expect(check.rejected).toEqual([]);
+    expect(check.accepted).toEqual([
+      { file: 'ashgrove-kettles.json', question },
+    ]);
+  });
+
   it('ignores files that are not JSON', async () => {
     await writeQuestion('README.md', '# Questions');
 
@@ -82,14 +106,8 @@ describe('checkQuestionFolder', () => {
 
   it.each([
     [
-      'a Breakdown of a single Factor',
-      {
-        breakdown: {
-          factors: [
-            { label: 'H', value: 6000, unit: 'kettles', operation: 'multiply' },
-          ],
-        },
-      },
+      'a Breakdown without a Factor',
+      { breakdown: { factors: [] } },
       'breakdown.factors',
     ],
     [
