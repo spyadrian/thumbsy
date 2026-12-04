@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datesTodaySomewhere, isTodaySomewhere } from './index';
+import { datesTodaySomewhere, dayAfter, isTodaySomewhere } from './index';
 
 // The earliest time zone is UTC+14 (Line Islands), the latest UTC−12 (Baker Island).
 describe('isTodaySomewhere', () => {
@@ -86,5 +86,17 @@ describe('datesTodaySomewhere', () => {
       oldest: '2026-12-30',
       newest: '2027-01-01',
     });
+  });
+});
+
+describe('dayAfter', () => {
+  it.each([
+    ['2026-06-15', '2026-06-16'],
+    ['2026-06-30', '2026-07-01'],
+    ['2028-02-28', '2028-02-29'],
+    ['2026-02-28', '2026-03-01'],
+    ['2026-12-31', '2027-01-01'],
+  ])('follows %s with %s', (date, next) => {
+    expect(dayAfter(date)).toBe(next);
   });
 });

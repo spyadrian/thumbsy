@@ -98,13 +98,41 @@ export async function findDailySet(
     .from(dailySets)
     .where(eq(dailySets.date, date));
   return (
-    row && {
-      questionIds: [
-        row.firstQuestionId,
-        row.secondQuestionId,
-        row.thirdQuestionId,
-      ],
-      fromArchive: row.fromArchive,
-    }
+    row && { questionIds: questionIdsOf(row), fromArchive: row.fromArchive }
   );
 }
+
+type DailySetRow = typeof dailySets.$inferSelect;
+
+/** The three questions of a stored Daily Set, in the order they are played. */
+export function questionIdsOf(
+  row: Pick<
+    DailySetRow,
+    'firstQuestionId' | 'secondQuestionId' | 'thirdQuestionId'
+  >,
+): [string, string, string] {
+  return [row.firstQuestionId, row.secondQuestionId, row.thirdQuestionId];
+}
+
+/** The row that stores three questions, in order, as the Daily Set of a date. */
+export function dailySetRow(
+  date: string,
+  [first, second, third]: readonly [string, string, string],
+): Pick<
+  DailySetRow,
+  'date' | 'firstQuestionId' | 'secondQuestionId' | 'thirdQuestionId'
+> {
+  return {
+    date,
+    firstQuestionId: first,
+    secondQuestionId: second,
+    thirdQuestionId: third,
+  };
+}
+
+/** The column of the question at a position, 1 to 3, of a Daily Set. */
+export const questionColumnAt = {
+  1: 'firstQuestionId',
+  2: 'secondQuestionId',
+  3: 'thirdQuestionId',
+} as const;

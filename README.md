@@ -68,13 +68,13 @@ After publishing, the command asks the server to draw Daily Sets: every date not
 
 ## Schedule of Daily Sets
 
-List the upcoming Daily Sets, how many days they last after the dates already begun somewhere, and how many questions are left unused:
+List the upcoming Daily Sets, how many days they last after the dates already started somewhere, and how many questions are left unused:
 
 ```sh
 ADMIN_SECRET=... npm run questions -- schedule --server http://localhost:3000
 ```
 
-Swap the question at a position (1 to 3) of a Daily Set whose date has not begun anywhere yet, for an unused question named with `--question`, or one drawn at random without it. The question swapped out is unused again, so a later draw can pick it: correct its file if it was wrong.
+Swap the question at a position (1 to 3) of a Daily Set whose date has not started anywhere yet, for an unused question named with `--question`, or one drawn at random without it. The question swapped out is unused again, so a later draw can pick it: correct its file if it was wrong.
 
 ```sh
 ADMIN_SECRET=... npm run questions -- swap 2027-01-15 2 --question some-question-id --server http://localhost:3000

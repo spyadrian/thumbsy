@@ -9,6 +9,7 @@ import {
   scheduledDailySet,
   swapError,
   swapPath,
+  swapRoute,
   type QuestionFile,
   type SwapRequest,
 } from '@thumbsy/contract';
@@ -165,7 +166,7 @@ describe('a drawn Daily Set', () => {
 });
 
 describe(`GET ${schedulePath}`, () => {
-  it('lists the Daily Sets from the oldest date still today somewhere, which of them can still change, and how many days the stock lasts', async () => {
+  it('lists the Daily Sets from the oldest date still today somewhere, which of them have started, and how many days the stock lasts', async () => {
     await serverAt('2030-03-10T12:00:00.000Z').publish(14);
     await serverAt('2030-03-10T12:00:00.000Z').draw();
 
@@ -173,11 +174,11 @@ describe(`GET ${schedulePath}`, () => {
     const schedule = await serverAt('2030-03-11T12:00:00.000Z').schedule();
 
     expect(
-      schedule.dailySets.map(({ date, editable }) => ({ date, editable })),
+      schedule.dailySets.map(({ date, started }) => ({ date, started })),
     ).toEqual([
-      { date: '2030-03-11', editable: false },
-      { date: '2030-03-12', editable: false },
-      { date: '2030-03-13', editable: true },
+      { date: '2030-03-11', started: true },
+      { date: '2030-03-12', started: true },
+      { date: '2030-03-13', started: false },
     ]);
     expect(schedule.dailySets[0]?.questions[0]?.wording).toMatch(
       /^How many kettles boil in q\d+/,
@@ -198,7 +199,7 @@ describe(`GET ${schedulePath}`, () => {
   });
 });
 
-describe('POST /api/admin/schedule/:date/swap', () => {
+describe(`POST ${swapRoute}`, () => {
   // At midday UTC on 2030-03-10, 2030-03-12 is the first date not begun anywhere.
   const instant = '2030-03-10T12:00:00.000Z';
   const future = '2030-03-12';

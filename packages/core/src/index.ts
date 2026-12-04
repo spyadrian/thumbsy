@@ -16,6 +16,7 @@ export { missFactor, type MissDirection, type MissFactor } from './missFactor';
 export { parseEstimate } from './parseEstimate';
 export {
   datesTodaySomewhere,
+  dayAfter,
   isCalendarDate,
   isTodaySomewhere,
 } from './isTodaySomewhere';

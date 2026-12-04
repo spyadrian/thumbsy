@@ -45,7 +45,7 @@ export default async function setup(project: TestProject) {
   project.provide('databaseUrl', databaseUrl);
   project.provide(
     'isolatedDatabaseUrl',
-    await createIsolatedDatabase(container, 'isolated'),
+    await createIsolatedDatabase(container),
   );
   return async () => {
     await container.stop();
@@ -55,8 +55,8 @@ export default async function setup(project: TestProject) {
 /** Creates a second database in the container, migrated, that the test user owns. */
 async function createIsolatedDatabase(
   container: StartedMariaDbContainer,
-  name: string,
 ): Promise<string> {
+  const name = 'isolated';
   const root = connectDatabase(container.getConnectionUri(true));
   try {
     await root.db.execute(sql.raw(`CREATE DATABASE \`${name}\``));

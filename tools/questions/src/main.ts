@@ -8,12 +8,14 @@ import {
   scheduleResponse,
   swapError,
   swapPath,
+  swapRequest,
   type PublishedQuestion,
   type ScheduledDailySet,
   type SwapRequest,
 } from '@thumbsy/contract';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { adminServer, reportRefusal, type AdminServer } from './adminServer';
 import { checkQuestionFolder, type FolderCheck } from './checkQuestionFolder';
 
 const usage = `Usage:
@@ -54,14 +56,17 @@ async function main(argv: string[]): Promise<number> {
     return admin ? listSchedule(admin) : 2;
   }
   if (command === 'swap' && rest.length === 2) {
-    const position = Number(rest[1]);
-    if (position !== 1 && position !== 2 && position !== 3) {
+    const position = swapRequest.shape.position.safeParse(Number(rest[1]));
+    if (!position.success) {
       console.error('The position is 1, 2 or 3');
       return 2;
     }
     const admin = adminServer(values.server);
     return admin
-      ? swap(admin, rest[0]!, { position, questionId: values.question })
+      ? swap(admin, rest[0]!, {
+          position: position.data,
+          questionId: values.question,
+        })
       : 2;
   }
   console.error(usage);
@@ -99,58 +104,6 @@ async function checkOrPublish(
   return check.rejected.length > 0 ? 1 : 0;
 }
 
-interface AdminServer {
-  send(
-    method: 'GET' | 'POST',
-    path: string,
-    body?: unknown,
-  ): Promise<{
-    ok: boolean;
-    status: number;
-    statusText: string;
-    body: unknown;
-  }>;
-}
-
-/** The server named by --server, reached with the ADMIN_SECRET environment variable. */
-function adminServer(server: string | undefined): AdminServer | undefined {
-  const secret = process.env.ADMIN_SECRET;
-  if (!server || !secret) {
-    console.error(
-      'This command needs --server <url> and the ADMIN_SECRET environment variable',
-    );
-    return undefined;
-  }
-  return {
-    async send(method, path, body) {
-      const response = await fetch(new URL(path, server), {
-        method,
-        headers: {
-          Authorization: `Bearer ${secret}`,
-          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      return {
-        ok: response.ok,
-        status: response.status,
-        statusText: response.statusText,
-        body: await response.json().catch(() => undefined),
-      };
-    },
-  };
-}
-
-function reportRefusal(response: {
-  status: number;
-  statusText: string;
-}): number {
-  console.error(
-    `The server answered ${response.status} ${response.statusText}`,
-  );
-  return 1;
-}
-
 async function listSchedule(admin: AdminServer): Promise<number> {
   const response = await admin.send('GET', schedulePath);
   if (!response.ok) return reportRefusal(response);
@@ -180,7 +133,7 @@ async function swap(
 
 function reportDailySet(dailySet: ScheduledDailySet): void {
   const marks = [
-    dailySet.editable ? '' : 'begun',
+    dailySet.started ? 'started' : '',
     dailySet.fromArchive ? 'from the archive' : '',
   ].filter(Boolean);
   const note = marks.length > 0 ? ` (${marks.join(', ')})` : '';

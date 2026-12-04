@@ -48,6 +48,13 @@ export function isCalendarDate(text: string): boolean {
   );
 }
 
+/** The calendar date after a date written YYYY-MM-DD. */
+export function dayAfter(date: string): string {
+  const next = new Date(`${date}T00:00:00.000Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
 function utcDate(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }

@@ -26,10 +26,10 @@ export type ScheduledQuestion = z.infer<typeof scheduledQuestion>;
 /** The Daily Set of a date, as the maintainer sees it. */
 export const scheduledDailySet = z.object({
   date: calendarDate,
-  /** A rerun of an older Daily Set (ticket 13). */
+  /** A rerun of an older Daily Set, served when the stock ran out. */
   fromArchive: z.boolean(),
-  /** Its date has not started anywhere on Earth yet, so a question can be swapped. */
-  editable: z.boolean(),
+  /** Its date has started somewhere on Earth, so Players may have played it and it can no longer change. */
+  started: z.boolean(),
   questions: z.array(scheduledQuestion).length(3),
 });
 
@@ -42,7 +42,8 @@ export const scheduleResponse = z.object({
   dailySets: z.array(scheduledDailySet),
   /**
    * Consecutive dates with a Daily Set, counted from the first date that has
-   * not started anywhere on Earth: how many days the schedule lasts.
+   * not started anywhere on Earth and stopping at the first date without
+   * one: how many days the schedule lasts.
    */
   daysScheduled: count,
   /** Published questions no Daily Set uses yet. */
@@ -75,7 +76,7 @@ export const swapError = z.object({
     'invalid-date',
     'invalid-swap',
     'no-daily-set',
-    /** Its date is today somewhere or past: Players may have played it. */
+    /** Its date has started somewhere on Earth: Players may have played it. */
     'daily-set-started',
     /** The question named does not exist or a Daily Set already uses it. */
     'question-not-available',

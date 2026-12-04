@@ -5,8 +5,9 @@ import {
   type ScheduleResponse,
   type SwapError,
 } from '@thumbsy/contract';
-import { datesTodaySomewhere } from '@thumbsy/core';
+import { datesTodaySomewhere, dayAfter } from '@thumbsy/core';
 import { asc, eq, gte, inArray, sql } from 'drizzle-orm';
+import { dailySetRow, questionColumnAt, questionIdsOf } from './dailySet';
 import type { Database } from './database';
 import { refuse, type Refusal } from './refusal';
 import { dailySets, questions } from './schema';
@@ -21,33 +22,27 @@ export async function drawDailySets(
   db: Database,
   now: Date,
 ): Promise<ScheduledDailySet[]> {
-  const { oldest } = datesTodaySomewhere(now);
+  const { oldest, newest } = datesTodaySomewhere(now);
   const drawn = await withScheduleLock(db, async (tx) => {
     const unused = shuffle(await unusedQuestionIds(tx));
-    const scheduled = new Set(
-      (
-        await tx
-          .select({ date: dailySets.date })
-          .from(dailySets)
-          .where(gte(dailySets.date, oldest))
-      ).map((row) => row.date),
-    );
+    const scheduled = new Set(await scheduledDatesFrom(tx, oldest));
     const rows = [];
     let date = oldest;
     for (let next = 0; next + 3 <= unused.length; next += 3) {
       while (scheduled.has(date)) date = dayAfter(date);
-      rows.push({
-        date,
-        firstQuestionId: unused[next]!,
-        secondQuestionId: unused[next + 1]!,
-        thirdQuestionId: unused[next + 2]!,
-      });
+      rows.push(
+        dailySetRow(date, [
+          unused[next]!,
+          unused[next + 1]!,
+          unused[next + 2]!,
+        ]),
+      );
       date = dayAfter(date);
     }
     if (rows.length > 0) await tx.insert(dailySets).values(rows);
     return rows.map((row) => row.date);
   });
-  return readScheduledDailySets(db, now, drawn);
+  return readScheduledDailySets(db, newest, drawn);
 }
 
 /**
@@ -59,12 +54,7 @@ export async function readSchedule(
   now: Date,
 ): Promise<ScheduleResponse> {
   const { oldest, newest } = datesTodaySomewhere(now);
-  const dates = (
-    await db
-      .select({ date: dailySets.date })
-      .from(dailySets)
-      .where(gte(dailySets.date, oldest))
-  ).map((row) => row.date);
+  const dates = await scheduledDatesFrom(db, oldest);
   const scheduled = new Set(dates);
   let daysScheduled = 0;
   for (
@@ -75,7 +65,7 @@ export async function readSchedule(
     daysScheduled += 1;
   }
   return {
-    dailySets: await readScheduledDailySets(db, now, dates),
+    dailySets: await readScheduledDailySets(db, newest, dates),
     daysScheduled,
     unusedQuestions: (await unusedQuestionIds(db)).length,
   };
@@ -84,12 +74,6 @@ export async function readSchedule(
 export type SwapOutcome =
   | { ok: true; dailySet: ScheduledDailySet }
   | Refusal<SwapError['error'], 400 | 404 | 409>;
-
-const positionColumns = {
-  1: 'firstQuestionId',
-  2: 'secondQuestionId',
-  3: 'thirdQuestionId',
-} as const;
 
 /**
  * Swaps the question at a position of a Daily Set whose date has not begun
@@ -109,6 +93,7 @@ export async function swapQuestion(
   if (!request.success) return refuse(400, 'invalid-swap');
   const { position, questionId } = request.data;
 
+  const { newest } = datesTodaySomewhere(now);
   const outcome = await withScheduleLock(
     db,
     async (tx): Promise<SwapOutcome | undefined> => {
@@ -117,7 +102,7 @@ export async function swapQuestion(
         .from(dailySets)
         .where(eq(dailySets.date, date));
       if (!dailySet) return refuse(404, 'no-daily-set');
-      if (date <= datesTodaySomewhere(now).newest) {
+      if (hasStarted(date, newest)) {
         return refuse(409, 'daily-set-started');
       }
       const unused = await unusedQuestionIds(tx);
@@ -132,13 +117,13 @@ export async function swapQuestion(
       }
       await tx
         .update(dailySets)
-        .set({ [positionColumns[position]]: replacement })
+        .set({ [questionColumnAt[position]]: replacement })
         .where(eq(dailySets.date, date));
       return undefined;
     },
   );
   if (outcome) return outcome;
-  const [dailySet] = await readScheduledDailySets(db, now, [date]);
+  const [dailySet] = await readScheduledDailySets(db, newest, [date]);
   return { ok: true, dailySet: dailySet! };
 }
 
@@ -181,10 +166,31 @@ async function unusedQuestionIds(
   return rows.map((row) => row.id);
 }
 
+/** The dates with a Daily Set from a date onwards, oldest first. */
+async function scheduledDatesFrom(
+  db: Database | Transaction,
+  from: string,
+): Promise<string[]> {
+  const rows = await db
+    .select({ date: dailySets.date })
+    .from(dailySets)
+    .where(gte(dailySets.date, from))
+    .orderBy(asc(dailySets.date));
+  return rows.map((row) => row.date);
+}
+
+/**
+ * Whether a date has started somewhere on Earth, given the newest date that
+ * is today somewhere: Players may have played its Daily Set.
+ */
+function hasStarted(date: string, newest: string): boolean {
+  return date <= newest;
+}
+
 /** The Daily Sets of some dates, oldest first, with the wording of their questions. */
 async function readScheduledDailySets(
   db: Database,
-  now: Date,
+  newest: string,
   dates: readonly string[],
 ): Promise<ScheduledDailySet[]> {
   if (dates.length === 0) return [];
@@ -193,37 +199,23 @@ async function readScheduledDailySets(
     .from(dailySets)
     .where(inArray(dailySets.date, [...dates]))
     .orderBy(asc(dailySets.date));
-  const ids = rows.flatMap((row) => [
-    row.firstQuestionId,
-    row.secondQuestionId,
-    row.thirdQuestionId,
-  ]);
   const wordings = new Map(
     (
       await db
         .select({ id: questions.id, wording: questions.wording })
         .from(questions)
-        .where(inArray(questions.id, ids))
+        .where(inArray(questions.id, rows.flatMap(questionIdsOf)))
     ).map((row) => [row.id, row.wording]),
   );
-  const { newest } = datesTodaySomewhere(now);
   return rows.map((row) => ({
     date: row.date,
     fromArchive: row.fromArchive,
-    editable: row.date > newest,
-    questions: [
-      row.firstQuestionId,
-      row.secondQuestionId,
-      row.thirdQuestionId,
-    ].map((id) => ({ id, wording: wordings.get(id) ?? '' })),
+    started: hasStarted(row.date, newest),
+    questions: questionIdsOf(row).map((id) => ({
+      id,
+      wording: wordings.get(id) ?? '',
+    })),
   }));
-}
-
-/** The calendar date after a date written YYYY-MM-DD. */
-function dayAfter(date: string): string {
-  const next = new Date(`${date}T00:00:00.000Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10);
 }
 
 /** A copy in random order (Fisher–Yates). */

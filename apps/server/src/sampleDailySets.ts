@@ -1,4 +1,5 @@
 import { asc, sql } from 'drizzle-orm';
+import { dailySetRow } from './dailySet';
 import type { Database } from './database';
 import { dailySets, questions } from './schema';
 
@@ -32,19 +33,12 @@ export async function scheduleSampleDailySets(
 export async function scheduleDailySets(
   db: Database,
   dates: readonly string[],
-  [first, second, third]: readonly [string, string, string],
+  questionIds: readonly [string, string, string],
 ): Promise<void> {
   if (dates.length === 0) return;
   await db
     .insert(dailySets)
-    .values(
-      dates.map((date) => ({
-        date,
-        firstQuestionId: first,
-        secondQuestionId: second,
-        thirdQuestionId: third,
-      })),
-    )
+    .values(dates.map((date) => dailySetRow(date, questionIds)))
     .onDuplicateKeyUpdate({ set: { date: sql`${dailySets.date}` } });
 }
 
